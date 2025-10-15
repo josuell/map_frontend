@@ -3,6 +3,7 @@ import { ref, onMounted, onBeforeUnmount } from "vue";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { maps } from "@/data/maps.js";
+import { useMapStore } from "@/stores/mapStore";
 
 const mapContainer = ref(null);
 let map;
