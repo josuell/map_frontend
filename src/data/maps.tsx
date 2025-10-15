@@ -1,7 +1,11 @@
+import osmThumbnail from '../assets/images/osm_thumbnail.png';
+import ignPlanThumbnail from '../assets/images/ign_plan_thumbnail.png';
+import ignOrthoThumbnail from '../assets/images/ign_ortho_thumbnail.png';
+
 const osm = {
   id: "osm",
   label: "OpenStreetMap",
-  thumbnail:"../assets/images/osm-thumbnail.png",
+  thumbnail:osmThumbnail,
   source: {
     version: 8,
     sources: {
@@ -31,7 +35,7 @@ const osm = {
 const ignPlan = {
   id: "ign-plan",
   label: "IGN Plan",
-  thumbnail:    "../assets/images/ign_plan_thumbnail.png",
+  thumbnail: ignPlanThumbnail,
   source: {
     version: 8,
     sources: {
@@ -59,7 +63,7 @@ const ignPlan = {
 const ignOrtho = {
   id: "ign-ortho",
   label: "IGN Ortho",
-  thumbnail:"../assets/images/ign_ortho_thumbnail.png",
+  thumbnail:ignOrthoThumbnail,
   source: {
     version: 8,
     sources: {
