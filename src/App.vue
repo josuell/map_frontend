@@ -1,14 +1,10 @@
 <template>
   <div id="app">
-    <nav class="navbar">
-      <h1>CHUTT</h1>
-      <ul class="nav-links">
-        <li><a href="#"></a></li>
-        <li><a href="#"></a></li>
-        <li><a href="#"></a></li>
-      </ul>
-    </nav>
-
+    <div className="navbar bg-base-100 shadow-sm">
+    <a className="btn btn-ghost text-xl">
+    <img :src="Logo" alt="CHUTT Logo" class="h-2 w-auto" />
+  </a>
+</div>
     <div class="map-section">
       <MapView />
     </div>
@@ -17,6 +13,7 @@
 
 <script setup>
 import MapView from "./components/MapView.vue";
+import Logo from './assets/images/logo_.png'; 
 </script>
 
 <style>
@@ -31,16 +28,6 @@ import MapView from "./components/MapView.vue";
   height: 100vh;
   display: flex;
   flex-direction: column;
-}
-
-.navbar {
-  flex-shrink: 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background-color: #1976d2;
-  color: white;
-  padding: 10px 20px;
 }
 
 .map-section {

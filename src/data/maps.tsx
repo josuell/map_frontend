@@ -1,8 +1,7 @@
 const osm = {
   id: "osm",
   label: "OpenStreetMap",
-  thumbnail:
-    "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Openstreetmap_logo.svg/128px-Openstreetmap_logo.svg.png",
+  thumbnail:"../assets/images/osm-thumbnail.png",
   source: {
     version: 8,
     sources: {
@@ -32,8 +31,7 @@ const osm = {
 const ignPlan = {
   id: "ign-plan",
   label: "IGN Plan",
-  thumbnail:
-    "https://upload.wikimedia.org/wikipedia/commons/a/a0/IGN_logo_2012.svg",
+  thumbnail:    "../assets/images/ign_plan_thumbnail.png",
   source: {
     version: 8,
     sources: {
@@ -61,8 +59,7 @@ const ignPlan = {
 const ignOrtho = {
   id: "ign-ortho",
   label: "IGN Ortho",
-  thumbnail:
-    "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Aerial_photography_example.jpg/160px-Aerial_photography_example.jpg",
+  thumbnail:"../assets/images/ign_ortho_thumbnail.png",
   source: {
     version: 8,
     sources: {
