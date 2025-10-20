@@ -1,28 +1,34 @@
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from "vue";
-import maplibregl from "maplibre-gl";
+import maplibregl, { Map } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { maps } from "@/data/maps.js";
-import { useMapStore } from "@/stores/mapStore";
+import { maps } from "@/data";
+//import { useMapStore } from "@/stores/mapStore";
 
-const mapContainer = ref(null);
-let map;
-const currentStyle = ref("osm");
+const mapContainer = ref<HTMLElement | null>(null);
+let map: Map | null = null;
+const currentStyle = ref<string | null>("osm");
 
 onMounted(() => {
+  const container = mapContainer.value;
+  const styleObj = maps.find((s) => s.id === currentStyle.value);
+
+  if (!container || !styleObj) return;
+
   map = new maplibregl.Map({
-    container: mapContainer.value,
-    style: maps.find((s) => s.id === currentStyle.value).source,
+    container: container,
+    style: styleObj.source,
     center: [7.5299, 47.5987],
     zoom: 12,
   });
   setTimeout(() => {
-    map.resize();
+    map?.resize();
   }, 200);
 });
 
-function switchMap(id) {
+function switchMap(id: string) {
   if (!map) return;
+
   const newStyle = maps.find((s) => s.id === id);
   if (newStyle) {
     map.setStyle(newStyle.source);
@@ -31,7 +37,8 @@ function switchMap(id) {
 }
 
 onBeforeUnmount(() => {
-  if (map) map.remove();
+  map?.remove();
+  map = null;
 });
 </script>
 

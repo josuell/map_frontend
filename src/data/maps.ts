@@ -2,6 +2,9 @@ import osmThumbnail from '@/assets/images/osm_thumbnail.png';
 import ignPlanThumbnail from '@/assets/images/ign_plan_thumbnail.png';
 import ignOrthoThumbnail from '@/assets/images/ign_ortho_thumbnail.png';
 
+/**
+ * Available map styles with their configurations.
+ */
 const osm = {
   id: "osm",
   label: "OpenStreetMap",

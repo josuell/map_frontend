@@ -1,3 +1,8 @@
+<script setup>
+import MapView from "./components/MapView.vue";
+import Logo from './assets/images/logo_.png'; 
+</script>
+
 <template>
   <div id="app" class="flex flex-col h-screen font-sans">
     <div class="navbar bg-neutral-content shadow-sm">
@@ -12,9 +17,5 @@
   </div>
 </template>
 
-<script setup>
-import MapView from "./components/MapView.vue";
-import Logo from './assets/images/logo_.png'; 
-</script>
 
 

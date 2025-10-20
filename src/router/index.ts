@@ -1,22 +1,23 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import MapView from '@/components/MapView.vue'
+import { Router } from '@/types/router'
 
-const routes = [
+const routes: Router[] = [
   {
     path: '/',
     name: 'home',
-    component: MapView
+    component: MapView,
   },
   {
     path: '/map',
     name: 'map',
-    component: MapView
-  }
+    component: MapView,
+  },
 ]
 
 const router = createRouter({
   history: createWebHistory(),
-  routes
+  routes,
 })
 
 export default router
