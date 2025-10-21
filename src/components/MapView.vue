@@ -1,34 +1,36 @@
-<script setup lang="ts">
+<script setup>
 import { ref, onMounted, onBeforeUnmount } from "vue";
-import maplibregl, { Map } from "maplibre-gl";
+import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { maps } from "@/data";
-//import { useMapStore } from "@/stores/mapStore";
+import { maps } from "@/data/maps.js";
 
-const mapContainer = ref<HTMLElement | null>(null);
-let map: Map | null = null; // type
-const currentStyle = ref<string | null>("osm");
+const mapContainer = ref(null);
+let map;
+const currentStyle = ref("osm");
+const batiLayer = import.meta.env.API_BASE_URL + BATI_LAYER_URL;
 
 onMounted(() => {
-  const container = mapContainer.value;
-  const styleObj = maps.find((s) => s.id === currentStyle.value);
-
-  if (!container || !styleObj) return;
-
   map = new maplibregl.Map({
-    container: container,
-    style: styleObj.source,
-    center: [7.5299, 47.5987],
-    zoom: 12,
+    container: mapContainer.value,
+    style: maps.find((s) => s.id === currentStyle.value).source,
+    center: [5.4, 43.3],
+    zoom: 13,
+    maxZoom: 19,
+    minZoom: 13,
+    maxBounds: [
+      [5.11, 43.17],
+      [5.55, 43.45],
+    ],
   });
   setTimeout(() => {
-    map?.resize();
+    map.resize();
   }, 200);
 });
 
-function switchMap(id: string) {
-  if (!map) return;
 
+
+function switchMap(id) {
+  if (!map) return;
   const newStyle = maps.find((s) => s.id === id);
   if (newStyle) {
     map.setStyle(newStyle.source);
@@ -37,8 +39,7 @@ function switchMap(id: string) {
 }
 
 onBeforeUnmount(() => {
-  map?.remove();
-  map = null;
+  if (map) map.remove();
 });
 </script>
 
