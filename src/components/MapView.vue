@@ -6,7 +6,7 @@ import { maps } from "@/data";
 //import { useMapStore } from "@/stores/mapStore";
 
 const mapContainer = ref<HTMLElement | null>(null);
-let map: Map | null = null;
+let map: Map | null = null; // type
 const currentStyle = ref<string | null>("osm");
 
 onMounted(() => {
