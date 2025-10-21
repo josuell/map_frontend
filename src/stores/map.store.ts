@@ -9,7 +9,7 @@ interface MapStyle {
   id: string;
   name: string;
   source: string;
-  [key: string]: any; // au cas où tu as d'autres props (optionnel)
+  [key: string]: any; 
 }
 
 /**
