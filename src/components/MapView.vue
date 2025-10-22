@@ -4,23 +4,112 @@ import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { maps } from "@/data/maps.js";
 
+
+const batiLayer = import.meta.env.VITE_API_URL + import.meta.env.VITE_BATI_LAYER_URL;
 const mapContainer = ref(null);
-let map;
+let map = ref(null);
 const currentStyle = ref("osm");
-const batiLayer = import.meta.env.API_BASE_URL + BATI_LAYER_URL;
+let hoveredFeatureId = ref(null);
+
+// const batiLayer = "http://localhost:8000/api/tiles/batiments/{z}/{x}/{y}.pbf";
+// let currentTileUrl = batiLayer
+
+
+
 
 onMounted(() => {
+  console.log("bati layer : ", batiLayer);
+  
   map = new maplibregl.Map({
     container: mapContainer.value,
     style: maps.find((s) => s.id === currentStyle.value).source,
     center: [5.4, 43.3],
     zoom: 13,
     maxZoom: 19,
-    minZoom: 13,
+    minZoom: 8,
     maxBounds: [
       [5.11, 43.17],
       [5.55, 43.45],
     ],
+  });
+
+  map.on('load', () => {
+    map.addSource('bati_marseille_layer', {
+      type: 'vector',
+      tiles: [batiLayer],
+      minzoom: 8,
+      maxzoom: 18,
+    });
+    map.addLayer({
+        'id': 'batiments-fill',
+        'type': 'fill',
+        'source': 'bati_marseille_layer',
+        'source-layer': 'bati_marseille_layer',
+        'paint': {
+            'fill-color': [
+                'case',
+                ['boolean', ['feature-state', 'hover'], false],
+                '#FFC107',
+                '#088'
+            ],
+            'fill-opacity': [
+                'case',
+                ['boolean', ['feature-state', 'hover'], false],
+                0.6,
+                0.4
+            ]
+        }
+    });
+
+    map.addLayer({
+        'id': 'batiments-line',
+        'type': 'line',
+        'source': 'bati_marseille_layer',
+        'source-layer': 'bati_marseille_layer',
+        'paint': {
+            'line-color': '#088',
+            'line-width': 2
+        }
+    });
+
+     map.on('mousemove', 'batiments-fill', (e) => {
+      console.log("id:", e.features[0].properties);
+      
+      //  hoveredFeatureId.value = e.features[0].properties.id;
+
+                if (e.features.length > 0) {
+                    // Retirer le survol précédent
+                    if (hoveredFeatureId.value !== null) {
+                        map.setFeatureState(
+                            { source: 'bati_marseille_layer', sourceLayer: 'bati_marseille_layer', id: hoveredFeatureId.value },
+                            { hover: false }
+                        );
+                    }
+                    
+                    // Ajouter le nouveau survol
+                    hoveredFeatureId.value = e.features[0].properties.id;
+                    map.setFeatureState(
+                        { source: 'bati_marseille_layer', sourceLayer: 'bati_marseille_layer', id: hoveredFeatureId.value },
+                        { hover: true }
+                    );
+                    
+                    map.getCanvas().style.cursor = 'pointer';
+                }
+            });
+
+            map.on('mouseleave', 'batiments-fill', () => {
+                if (hoveredFeatureId.value !== null) {
+                    map.setFeatureState(
+                        { source: 'bati_marseille_layer', sourceLayer: 'bati_marseille_layer', id: hoveredFeatureId.value },
+                        { hover: false }
+                    );
+                }
+                hoveredFeatureId.value = null;
+                map.getCanvas().style.cursor = '';
+            });
+
+            
+
   });
   setTimeout(() => {
     map.resize();
