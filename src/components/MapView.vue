@@ -4,22 +4,13 @@ import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { maps } from "@/data/maps.js";
 
-
 const batiLayer = import.meta.env.VITE_API_URL + import.meta.env.VITE_BATI_LAYER_URL;
 const mapContainer = ref(null);
-let map = ref(null);
+let map = null;
 const currentStyle = ref("osm");
 let hoveredFeatureId = ref(null);
 
-// const batiLayer = "http://localhost:8000/api/tiles/batiments/{z}/{x}/{y}.pbf";
-// let currentTileUrl = batiLayer
-
-
-
-
 onMounted(() => {
-  console.log("bati layer : ", batiLayer);
-  
   map = new maplibregl.Map({
     container: mapContainer.value,
     style: maps.find((s) => s.id === currentStyle.value).source,
@@ -34,103 +25,142 @@ onMounted(() => {
   });
 
   map.on('load', () => {
+    addBatiLayer();
+  });
+
+  setTimeout(() => {
+    map.resize();
+  }, 200);
+});
+
+function switchMap(id) {
+  if (!map) return;
+  const newStyle = maps.find((s) => s.id === id);
+  if (!newStyle) return;
+
+  currentStyle.value = id;
+
+  const onStyleLoad = () => addBatiLayer();
+
+  map.setStyle(newStyle.source);
+
+  map.once('idle', onStyleLoad);
+}
+
+function addBatiLayer(){
+  // make sure style is loaded before adding sources/layers
+  if (!map.style || !map.isStyleLoaded?.()) {
+    // if style not loaded yet, listen once and retry
+    console.log('[addBatiLayer] style not loaded, will wait for style.load');
+    map.once('styledata', () => {
+      // slight delay to ensure style internals ready
+      setTimeout(() => addBatiLayer(), 50);
+    });
+    return;
+  }
+
+  // add source if missing
+  if(!map.getSource('bati_marseille_layer')){
     map.addSource('bati_marseille_layer', {
       type: 'vector',
       tiles: [batiLayer],
       minzoom: 8,
       maxzoom: 18,
     });
-    map.addLayer({
-        'id': 'batiments-fill',
-        'type': 'fill',
-        'source': 'bati_marseille_layer',
-        'source-layer': 'bati_marseille_layer',
-        'paint': {
-            'fill-color': [
-                'case',
-                ['boolean', ['feature-state', 'hover'], false],
-                '#FFC107',
-                '#088'
-            ],
-            'fill-opacity': [
-                'case',
-                ['boolean', ['feature-state', 'hover'], false],
-                0.6,
-                0.4
-            ]
-        }
-    });
-
-    map.addLayer({
-        'id': 'batiments-line',
-        'type': 'line',
-        'source': 'bati_marseille_layer',
-        'source-layer': 'bati_marseille_layer',
-        'paint': {
-            'line-color': '#088',
-            'line-width': 2
-        }
-    });
-
-     map.on('mousemove', 'batiments-fill', (e) => {
-      console.log("id:", e.features[0].properties);
-      
-      //  hoveredFeatureId.value = e.features[0].properties.id;
-
-                if (e.features.length > 0) {
-                    // Retirer le survol précédent
-                    if (hoveredFeatureId.value !== null) {
-                        map.setFeatureState(
-                            { source: 'bati_marseille_layer', sourceLayer: 'bati_marseille_layer', id: hoveredFeatureId.value },
-                            { hover: false }
-                        );
-                    }
-                    
-                    // Ajouter le nouveau survol
-                    hoveredFeatureId.value = e.features[0].properties.id;
-                    map.setFeatureState(
-                        { source: 'bati_marseille_layer', sourceLayer: 'bati_marseille_layer', id: hoveredFeatureId.value },
-                        { hover: true }
-                    );
-                    
-                    map.getCanvas().style.cursor = 'pointer';
-                }
-            });
-
-            map.on('mouseleave', 'batiments-fill', () => {
-                if (hoveredFeatureId.value !== null) {
-                    map.setFeatureState(
-                        { source: 'bati_marseille_layer', sourceLayer: 'bati_marseille_layer', id: hoveredFeatureId.value },
-                        { hover: false }
-                    );
-                }
-                hoveredFeatureId.value = null;
-                map.getCanvas().style.cursor = '';
-            });
-
-            
-
-  });
-  setTimeout(() => {
-    map.resize();
-  }, 200);
-});
-
-
-
-function switchMap(id) {
-  if (!map) return;
-  const newStyle = maps.find((s) => s.id === id);
-  if (newStyle) {
-    map.setStyle(newStyle.source);
-    currentStyle.value = id;
   }
+
+  // Fill layer
+  if(!map.getLayer('batiments-fill')){
+    map.addLayer({
+      'id': 'batiments-fill',
+      'type': 'fill',
+      'source': 'bati_marseille_layer',
+      'source-layer': 'bati_marseille_layer',
+      'paint': {
+          'fill-color': [
+              'case',
+              ['boolean', ['feature-state', 'hover'], false],
+              '#FFC107',
+              '#088'
+          ],
+          'fill-opacity': [
+              'case',
+              ['boolean', ['feature-state', 'hover'], false],
+              0.6,
+              0.4
+          ]
+      }
+    });
+  }
+
+  // Line layer
+  if(!map.getLayer('batiments-line')){
+    map.addLayer({
+      'id': 'batiments-line',
+      'type': 'line',
+      'source': 'bati_marseille_layer',
+      'source-layer': 'bati_marseille_layer',
+      'paint': {
+          'line-color': '#088',
+          'line-width': 2
+      }
+    })
+  }
+
+  // Rebind hover safely
+  handleHoverEvent();
+}
+
+function handleHoverEvent() {
+  // Remove previous handlers to avoid multiple bindings
+  try {
+    map.off("mousemove", "batiments-fill");
+    map.off("mouseleave", "batiments-fill");
+  } catch (e) {
+    // ignore: might throw if events not registered yet
+  }
+
+  map.on("mousemove", "batiments-fill", (e) => {
+    if (!e.features?.length) return;
+
+    const feature = e.features[0];
+    const fid = feature.id ?? feature.properties?.id ?? feature.properties?.fid ?? feature.properties?.pk;
+    if (fid == null) return;
+
+    // remove previous hover state if different
+    if (hoveredFeatureId.value != null && hoveredFeatureId.value !== fid) {
+      map.setFeatureState(
+        { source: "bati_marseille_layer", sourceLayer: "bati_marseille_layer", id: hoveredFeatureId.value },
+        { hover: false }
+      );
+    }
+
+    hoveredFeatureId.value = fid;
+    map.setFeatureState(
+      { source: "bati_marseille_layer", sourceLayer: "bati_marseille_layer", id: fid },
+      { hover: true }
+    );
+
+    map.getCanvas().style.cursor = "pointer";
+  });
+
+  map.on("mouseleave", "batiments-fill", () => {
+    if (hoveredFeatureId.value != null) {
+      map.setFeatureState(
+        { source: "bati_marseille_layer", sourceLayer: "bati_marseille_layer", id: hoveredFeatureId.value },
+        { hover: false }
+      );
+    }
+    hoveredFeatureId.value = null;
+    map.getCanvas().style.cursor = "";
+  });
 }
 
 onBeforeUnmount(() => {
   if (map) map.remove();
 });
 </script>
+
 
 <template>
 
