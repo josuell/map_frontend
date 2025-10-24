@@ -3,6 +3,7 @@ import { ref, onMounted, onBeforeUnmount } from "vue";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { maps } from "@/data/maps.js";
+import FilterBox from "@/components/FilterBox.vue";
 
 const batiLayer = import.meta.env.VITE_API_URL + import.meta.env.VITE_BATI_LAYER_URL;
 const mapContainer = ref(null);
@@ -163,8 +164,10 @@ onBeforeUnmount(() => {
 
 
 <template>
-
   <div class="relative w-full h-full">
+    <div class="absolute top-[15%] right-4 -translate-y-1/2 z-30">
+      <FilterBox />
+    </div>
     <div ref="mapContainer" class="absolute inset-0 w-full h-full"></div>
     <div
       class="absolute bottom-5 left-5 flex flex-row gap-2.5 bg-white/85 p-2.5 rounded-xl shadow-[0_2px_6px_rgba(0,0,0,0.25)] z-20">

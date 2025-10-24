@@ -1,6 +1,6 @@
 <script setup>
 import MapView from "./components/MapView.vue";
-import Logo from './assets/images/logo_.png'; 
+import Logo from './assets/images/logo_.png';
 </script>
 
 <template>
