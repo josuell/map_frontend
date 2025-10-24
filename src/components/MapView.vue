@@ -157,6 +157,20 @@ function handleHoverEvent() {
   });
 }
 
+function toggleAllLayer(show){
+  if(!map)return;
+  const layers = ['batiments-fill', 'batiments-line'];
+  layers.forEach(layerId => {
+    if(map.getLayer(layerId)){
+      map.setLayoutProperty(layerId, 'visibility', show ? 'visible' : 'none');
+    }
+  });
+}
+
+function onFilterChange(filters){
+  toggleAllLayer(filters.all);
+}
+
 onBeforeUnmount(() => {
   if (map) map.remove();
 });
@@ -166,7 +180,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="relative w-full h-full">
     <div class="absolute top-[15%] right-4 -translate-y-1/2 z-30">
-      <FilterBox />
+      <FilterBox @filter-change="onFilterChange"/>
     </div>
     <div ref="mapContainer" class="absolute inset-0 w-full h-full"></div>
     <div
