@@ -47,7 +47,7 @@ function switchMap(id) {
   map.once('idle', onStyleLoad);
 }
 
-function addBatiLayer(){
+function addBatiLayer() {
   // make sure style is loaded before adding sources/layers
   if (!map.style || !map.isStyleLoaded?.()) {
     // if style not loaded yet, listen once and retry
@@ -60,7 +60,7 @@ function addBatiLayer(){
   }
 
   // add source if missing
-  if(!map.getSource('bati_marseille_layer')){
+  if (!map.getSource('bati_marseille_layer')) {
     map.addSource('bati_marseille_layer', {
       type: 'vector',
       tiles: [batiLayer],
@@ -70,39 +70,39 @@ function addBatiLayer(){
   }
 
   // Fill layer
-  if(!map.getLayer('batiments-fill')){
+  if (!map.getLayer('batiments-fill')) {
     map.addLayer({
       'id': 'batiments-fill',
       'type': 'fill',
       'source': 'bati_marseille_layer',
       'source-layer': 'bati_marseille_layer',
       'paint': {
-          'fill-color': [
-              'case',
-              ['boolean', ['feature-state', 'hover'], false],
-              '#FFC107',
-              '#088'
-          ],
-          'fill-opacity': [
-              'case',
-              ['boolean', ['feature-state', 'hover'], false],
-              0.6,
-              0.4
-          ]
+        'fill-color': [
+          'case',
+          ['boolean', ['feature-state', 'hover'], false],
+          '#FFC107',
+          '#088'
+        ],
+        'fill-opacity': [
+          'case',
+          ['boolean', ['feature-state', 'hover'], false],
+          0.6,
+          0.4
+        ]
       }
     });
   }
 
   // Line layer
-  if(!map.getLayer('batiments-line')){
+  if (!map.getLayer('batiments-line')) {
     map.addLayer({
       'id': 'batiments-line',
       'type': 'line',
       'source': 'bati_marseille_layer',
       'source-layer': 'bati_marseille_layer',
       'paint': {
-          'line-color': '#088',
-          'line-width': 2
+        'line-color': '#088',
+        'line-width': 2
       }
     })
   }
@@ -154,6 +154,15 @@ function handleHoverEvent() {
     hoveredFeatureId.value = null;
     map.getCanvas().style.cursor = "";
   });
+
+    // ✅ Click event that triggers the drawer
+  map.on("click", "batiments-fill", (e) => {
+    console.log("Bâtiment cliqué", e);
+    console.log("feature length:", e.features.length);
+    console.log("feature properties:",  e.features[0].properties);
+    document.getElementById('my-drawer-3').checked = true
+
+  });
 }
 
 onBeforeUnmount(() => {
@@ -178,3 +187,11 @@ onBeforeUnmount(() => {
     </div>
   </div>
 </template>
+
+
+<style scoped>
+#map {
+  width: 100%;
+  height: 100%;
+}
+</style>
