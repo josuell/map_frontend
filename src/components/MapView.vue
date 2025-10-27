@@ -4,14 +4,15 @@ import maplibregl, { Map } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { maps } from "@/data";
 import Menu from "@/components/Menu.vue";
+import type { MapStyle, UrbanLayer } from "@/types/maps";
 
 const mapContainer = ref<HTMLElement | null>(null);
-let map: Map | null = null; // type
-const currentStyle = ref<string | null>("osm");
+let map: Map | null = null;
+const currentStyle = ref<string>("osm");
 
 onMounted(() => {
-  const container = mapContainer.value;
-  const styleObj = maps.find((s) => s.id === currentStyle.value);
+  const container: HTMLElement | null = mapContainer.value;
+  const styleObj = (maps as MapStyle[]).find((s) => s.id === currentStyle.value);
 
   if (!container || !styleObj) return;
 
@@ -36,7 +37,7 @@ function switchMap(id: string) {
   }
 }
 
-async function showUrbanLayers(layer) {
+async function showUrbanLayers(layer: UrbanLayer) {
   try {
 
     if (layer.visible) {
@@ -47,10 +48,10 @@ async function showUrbanLayers(layer) {
       if (!map.getLayer(layer.layerName)) {
         map.addLayer({
           id: layer.layerName,
-          type: layer.layerType,
+          type: layer.layerType as any,
           source: layer.sourceName,
           layout: { visibility: "visible" },
-          paint: layer.paint,
+          paint: layer.paint as any,
         });
       } else {
         map.setLayoutProperty(layer.layerName, "visibility", "visible");
@@ -61,7 +62,6 @@ async function showUrbanLayers(layer) {
       }
     }
   } catch (e) {
-    console.error("Erreur lors du basculement de la couche:", e);
   }
 }
 

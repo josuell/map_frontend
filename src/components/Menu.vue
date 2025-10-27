@@ -1,8 +1,10 @@
-<script setup>
-import { ref, watch , toRaw}  from "vue";
-const isMenuOpen = ref(false);
+<script setup lang="ts">
+import { ref, watch , toRaw, type Ref }  from "vue";
+import type { UrbanLayer, LayersRecord } from "@/types/maps";
 
-const  layers= ref({
+const isMenuOpen: Ref<boolean> = ref(false);
+
+const  layers = ref<LayersRecord>({
   pinel_abc: {
     name: "PLUi",
     visible: false,
@@ -83,12 +85,14 @@ const  layers= ref({
       "raster-opacity": 0.5,
     },
   },
-});
+} as LayersRecord);
 
-const emitMenu = defineEmits(["showUrbanLayers"]);
+const emitMenu = defineEmits<{
+  (e: "showUrbanLayers", payload: UrbanLayer | LayersRecord): void
+}>();
 
 watch(layers,(newLayer) => {
-  emitMenu("showUrbanLayers",newLayer);
+  emitMenu("showUrbanLayers", newLayer as LayersRecord);
 },{deep:true});
 
 function toggleMenu(){
