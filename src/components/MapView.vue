@@ -1,16 +1,22 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from "vue";
-import maplibregl from "maplibre-gl";
+import maplibregl, { Map } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { maps } from "@/data/maps.js";
+import { maps } from "@/data";
 
 const batiLayer = import.meta.env.VITE_API_URL + import.meta.env.VITE_BATI_LAYER_URL;
-const mapContainer = ref(null);
-let map = null;
-const currentStyle = ref("osm");
+const mapContainer = ref<HTMLElement | null>(null);
+let map = Map | null;
+const currentStyle = ref<string | null>("osm");
 let hoveredFeatureId = ref(null);
 
+
 onMounted(() => {
+  const container = mapContainer.value;
+  const styleObj = maps.find((s) => s.id === currentStyle.value);
+
+  if (!container || !styleObj) return;
+
   map = new maplibregl.Map({
     container: mapContainer.value,
     style: maps.find((s) => s.id === currentStyle.value).source,
@@ -33,8 +39,9 @@ onMounted(() => {
   }, 200);
 });
 
-function switchMap(id) {
+function switchMap(id: string) {
   if (!map) return;
+
   const newStyle = maps.find((s) => s.id === id);
   if (!newStyle) return;
 
@@ -166,13 +173,13 @@ function handleHoverEvent() {
 }
 
 onBeforeUnmount(() => {
-  if (map) map.remove();
+  map?.remove();
+  map = null;
 });
 </script>
 
 
 <template>
-
   <div class="relative w-full h-full">
     <div ref="mapContainer" class="absolute inset-0 w-full h-full"></div>
     <div
