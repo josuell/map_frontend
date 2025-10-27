@@ -3,7 +3,7 @@ import { ref, onMounted, onBeforeUnmount } from "vue";
 import maplibregl, { Map } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { maps } from "@/data";
-//import { useMapStore } from "@/stores/mapStore";
+import Menu from "@/components/Menu.vue";
 
 const mapContainer = ref<HTMLElement | null>(null);
 let map: Map | null = null; // type
@@ -36,6 +36,36 @@ function switchMap(id: string) {
   }
 }
 
+async function showUrbanLayers(layer) {
+  try {
+
+    if (layer.visible) {
+      if (!map.getSource(layer.sourceName)) {
+        map.addSource(layer.sourceName, layer.source);
+      }
+
+      if (!map.getLayer(layer.layerName)) {
+        map.addLayer({
+          id: layer.layerName,
+          type: layer.layerType,
+          source: layer.sourceName,
+          layout: { visibility: "visible" },
+          paint: layer.paint,
+        });
+      } else {
+        map.setLayoutProperty(layer.layerName, "visibility", "visible");
+      }
+    } else {
+      if (map.getLayer(layer.layerName)) {
+        map.setLayoutProperty(layer.layerName, "visibility", "none");
+      }
+    }
+  } catch (e) {
+    console.error("Erreur lors du basculement de la couche:", e);
+  }
+}
+
+
 onBeforeUnmount(() => {
   map?.remove();
   map = null;
@@ -45,6 +75,10 @@ onBeforeUnmount(() => {
 <template>
 
   <div class="relative w-full h-full">
+    <div class="absolute top-[10%] right-4 -translate-y-1/2 z-50">
+      <Menu @showUrbanLayers="showUrbanLayers" />
+    </div>
+
     <div ref="mapContainer" class="absolute inset-0 w-full h-full"></div>
     <div
       class="absolute bottom-5 left-5 flex flex-row gap-2.5 bg-white/85 p-2.5 rounded-xl shadow-[0_2px_6px_rgba(0,0,0,0.25)] z-20">
