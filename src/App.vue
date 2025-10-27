@@ -11,14 +11,9 @@ import Logo from './assets/images/logo_.png';
 
     <!-- Drawer content -->
     <div class="drawer-content flex flex-col">
-      <!-- Navbar -->
-      <div class="navbar bg-neutral-content shadow-sm">
-
-        <div class="flex-1">
-          <a class="btn btn-ghost text-xl">
-            <img :src="Logo" alt="CHUTT Logo" class="h-12 w-auto" />
-          </a>
-        </div>
+      <!-- 🌟 Floating logo card (replaces navbar) -->
+      <div class="absolute top-5 left-5 bg-neutral-content/90 p-3 rounded-xl shadow-lg z-30 flex items-center justify-center">
+        <img :src="Logo" alt="CHUTT Logo" class="h-auto w-65"  />
       </div>
 
       <!-- Main map content -->
@@ -35,10 +30,9 @@ import Logo from './assets/images/logo_.png';
         <li class="w-full">
           <a
             class="w-full flex justify-center items-center hover:bg-transparent active:bg-transparent focus:bg-transparent">
-            <img :src="Logo" alt="CHUTT Logo" class="h-auto w-75" />
+            <div class="h-34" ></div>
           </a>
         </li>
-        <br />
         <!-- Collapsible Item 1 -->
         <li>
           <details>
