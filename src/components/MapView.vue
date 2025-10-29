@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from "vue";
 import maplibregl, { Map } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -6,7 +6,7 @@ import { maps } from "@/data";
 
 const batiLayer = import.meta.env.VITE_API_URL + import.meta.env.VITE_BATI_LAYER_URL;
 const mapContainer = ref<HTMLElement | null>(null);
-let map = Map | null;
+let map: Map | null = null;
 const currentStyle = ref<string | null>("osm");
 let hoveredFeatureId = ref(null);
 
@@ -19,7 +19,7 @@ onMounted(() => {
 
   map = new maplibregl.Map({
     container: mapContainer.value,
-    style: maps.find((s) => s.id === currentStyle.value).source,
+    style: maps.find((s) => s.id === currentStyle.value)?.source || "",
     center: [5.4, 43.3],
     zoom: 13,
     maxZoom: 19,
@@ -35,7 +35,7 @@ onMounted(() => {
   });
 
   setTimeout(() => {
-    map.resize();
+    map?.resize();
   }, 200);
 });
 
@@ -54,12 +54,12 @@ function switchMap(id: string) {
   map.once('idle', onStyleLoad);
 }
 
+
 function addBatiLayer() {
   // make sure style is loaded before adding sources/layers
-  if (!map.style || !map.isStyleLoaded?.()) {
+  if (!map?.style || !map.isStyleLoaded?.()) {
     // if style not loaded yet, listen once and retry
-    console.log('[addBatiLayer] style not loaded, will wait for style.load');
-    map.once('styledata', () => {
+    map?.once('styledata', () => {
       // slight delay to ensure style internals ready
       setTimeout(() => addBatiLayer(), 50);
     });
@@ -162,11 +162,11 @@ function handleHoverEvent() {
     map.getCanvas().style.cursor = "";
   });
 
-    // ✅ Click event that triggers the drawer
+  // ✅ Click event that triggers the drawer
   map.on("click", "batiments-fill", (e) => {
     console.log("Bâtiment cliqué", e);
     console.log("feature length:", e.features.length);
-    console.log("feature properties:",  e.features[0].properties);
+    console.log("feature properties:", e.features[0].properties);
     document.getElementById('my-drawer-3').checked = true
 
   });
