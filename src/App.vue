@@ -1,13 +1,14 @@
 <script setup>
 import MapView from "./components/MapView.vue";
 import Logo from './assets/images/logo_.png';
+import { isDrawerOpen, soilQuality } from "@/stores";
 </script>
 
 <template>
   <!-- Drawer wrapper (no lg:drawer-open) -->
   <div class="drawer h-screen">
     <!-- Drawer toggle -->
-    <input id="my-drawer-3" type="checkbox" class="drawer-toggle" />
+    <input id="my-drawer-3" type="checkbox" class="drawer-toggle" v-model="isDrawerOpen"/>
 
     <!-- Drawer content -->
     <div class="drawer-content flex flex-col">
@@ -44,7 +45,7 @@ import Logo from './assets/images/logo_.png';
               <ChevronDown class="w-4 h-4" />
             </summary>
             <ul class="ml-6">
-              <li><a id="soil-quality" class="text-black hover:bg-neutral-300"></a></li>
+              <li><a id="soil-quality" class="text-black hover:bg-neutral-300">{{ soilQuality }}</a></li>
             </ul>
           </details>
         </li>
