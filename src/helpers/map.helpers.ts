@@ -38,7 +38,6 @@ export function initMap({
   return map;
 }
 
-
 export function addBatiLayer(map: Map, batiLayer: string) {
   if (!map.style || !map.isStyleLoaded?.()) {
     map.once("styledata", () => setTimeout(() => addBatiLayer(map, batiLayer), 50));
@@ -152,6 +151,7 @@ export function handleHoverEvent(map: Map) {
 
   map.on("click", "batiments-fill", (e) => {
     console.log("Bâtiment cliqué", e);
+    console.log("feature properties:", e.features[0].properties);
     document.getElementById("my-drawer-3")!.checked = true;
   });
 }

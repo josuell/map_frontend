@@ -44,7 +44,7 @@ import Logo from './assets/images/logo_.png';
               <ChevronDown class="w-4 h-4" />
             </summary>
             <ul class="ml-6">
-              <li><a class="text-black hover:bg-neutral-300">Valeur : Fort</a></li>
+              <li><a class="text-black hover:bg-neutral-300">Fort</a></li>
             </ul>
           </details>
         </li>
