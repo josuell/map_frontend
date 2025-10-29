@@ -11,6 +11,7 @@ module.exports = {
     parser: "@typescript-eslint/parser",
     ecmaVersion: "latest",
     sourceType: "module",
+    extraFileExtensions: [".vue"],
   },
   extends: [
     "eslint:recommended",

@@ -1,9 +1,19 @@
-// Shared types for map styles and urban layers
+import type { StyleSpecification } from "maplibre-gl";
+import { Map } from "maplibre-gl";
+
+export interface InitMapOptions {
+  container: HTMLElement;
+  maps: MapStyle[];
+  currentStyle: string;
+  batiLayerUrl: string;
+  onLoaded?: (map: Map) => void;
+}
+
 export interface MapStyle {
   id: string;
   label: string;
   thumbnail: string;
-  source: any;
+  source: StyleSpecification;
 }
 
 export interface UrbanLayer {
@@ -12,7 +22,7 @@ export interface UrbanLayer {
   layerName: string;
   sourceName: string;
   layerType: string;
-  source: any;
+  source: StyleSpecification;
   paint?: Record<string, unknown>;
 }
 

@@ -1,11 +1,14 @@
 import osmThumbnail from '@/assets/images/osm_thumbnail.png';
 import ignPlanThumbnail from '@/assets/images/ign_plan_thumbnail.png';
 import ignOrthoThumbnail from '@/assets/images/ign_ortho_thumbnail.png';
+import type { Basemap } from '@/types/basemap';
 
 /**
  * Available map styles with their configurations.
+ * Each map style includes an ID, label, thumbnail, and Mapbox GL source configuration.
+ * These configurations can be used to switch between different map styles in the application.
  */
-const osm = {
+const osm : Basemap = {
   id: "osm",
   label: "OpenStreetMap",
   thumbnail:osmThumbnail,
@@ -35,7 +38,7 @@ const osm = {
   },
 };
 
-const ignPlan = {
+const ignPlan : Basemap = {
   id: "ign-plan",
   label: "IGN Plan",
   thumbnail: ignPlanThumbnail,
@@ -63,7 +66,7 @@ const ignPlan = {
   },
 };
 
-const ignOrtho = {
+const ignOrtho : Basemap = {
   id: "ign-ortho",
   label: "IGN Ortho",
   thumbnail:ignOrthoThumbnail,
