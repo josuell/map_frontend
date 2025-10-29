@@ -3,7 +3,7 @@ import { ref, onMounted, onBeforeUnmount } from "vue";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { maps } from "@/data";
 import Menu from "@/components/Menu.vue";
-import { initMap, showUrbanLayers as showUrbanLayerHelper } from "@/helpers/map.helpers";
+import { initMap, showUrbanLayers as showUrbanLayerHelper } from "@/helpers";
 import type { Map,UrbanLayer } from "@/types/maps";
 
 const mapContainer = ref<HTMLElement | null>(null);
