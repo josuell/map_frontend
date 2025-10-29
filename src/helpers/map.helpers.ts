@@ -1,6 +1,7 @@
 import maplibregl, { Map } from "maplibre-gl";
-import type { Ref } from "vue";
+import  { ref } from "vue";
 import type { InitMapOptions, UrbanLayer } from "@/types/maps";
+import { isDrawerOpen, soilQuality } from "@/stores";
 
 let hoveredFeatureId: Ref<string | number | null> | null = null;
 let mapInstance: Map | null = null;
@@ -37,7 +38,6 @@ export function initMap({
   mapInstance = map;
   return map;
 }
-
 
 export function addBatiLayer(map: Map, batiLayer: string) {
   if (!map.style || !map.isStyleLoaded?.()) {
@@ -150,9 +150,13 @@ export function handleHoverEvent(map: Map) {
     map.getCanvas().style.cursor = "";
   });
 
-  map.on("click", "batiments-fill", (e) => {
-    console.log("Bâtiment cliqué", e);
-    document.getElementById("my-drawer-3")!.checked = true;
+  map.on("click", "batiments-fill", (e: MouseEvent & { features?: any[] }) => {
+    const feature = e.features?.[0];
+    if (!feature) return;
+
+    const properties = feature.properties;
+    isDrawerOpen.value = true; // reactive drawer toggle
+    soilQuality.value = properties["argiles_alea"] ?? "Inconnu";
   });
 }
 

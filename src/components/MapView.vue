@@ -3,8 +3,8 @@ import { ref, onMounted, onBeforeUnmount } from "vue";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { maps } from "@/data";
 import Menu from "@/components/Menu.vue";
-import { initMap, showUrbanLayers } from "@/helpers/map.helpers";
-import type { Map } from "@/types/maps";
+import { initMap, showUrbanLayers as showUrbanLayerHelper } from "@/helpers";
+import type { Map,UrbanLayer } from "@/types/maps";
 
 const mapContainer = ref<HTMLElement | null>(null);
 const currentStyle = ref<string>("osm");
@@ -36,6 +36,11 @@ function switchMap(id: string) {
       addBatiLayer(map!, batiLayer)
     );
   });
+}
+
+const showUrbanLayers = (layer: UrbanLayer) => {
+  if (!map) return;
+  showUrbanLayerHelper(map, layer);
 }
 
 onBeforeUnmount(() => {
