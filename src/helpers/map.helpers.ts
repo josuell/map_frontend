@@ -150,9 +150,12 @@ export function handleHoverEvent(map: Map) {
   });
 
   map.on("click", "batiments-fill", (e) => {
-    console.log("Bâtiment cliqué", e);
+    console.log("Bâtiment cliqé", e);
     console.log("feature properties:", e.features[0].properties);
+    let properties = e.features[0].properties;
     document.getElementById("my-drawer-3")!.checked = true;
+    const soilQuality = document.getElementById("soil-quality")!;
+    soilQuality.textContent = properties['argiles_alea'];
   });
 }
 
