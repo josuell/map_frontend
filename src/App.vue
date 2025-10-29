@@ -44,8 +44,7 @@ import Logo from './assets/images/logo_.png';
               <ChevronDown class="w-4 h-4" />
             </summary>
             <ul class="ml-6">
-              <li><a class="text-black hover:bg-neutral-300">Type : valeur</a></li>
-              <li><a class="text-black hover:bg-neutral-300">Sub-item 2</a></li>
+              <li><a class="text-black hover:bg-neutral-300">Valeur : Fort</a></li>
             </ul>
           </details>
         </li>
@@ -61,8 +60,7 @@ import Logo from './assets/images/logo_.png';
               <ChevronDown class="w-4 h-4" />
             </summary>
             <ul class="ml-6">
-              <li><a class="text-black hover:bg-neutral-300">Type : </a></li>
-              <li><a class="text-black hover:bg-neutral-300">Recent Updates</a></li>
+              <li><a class="text-black hover:bg-neutral-300">Oui</a></li>
             </ul>
           </details>
         </li>
