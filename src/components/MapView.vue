@@ -51,7 +51,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="relative w-full h-full">
-    <div class="absolute top-[10%] right-4 -translate-y-1/2 z-50">
+    <div class="absolute top-[10%] right-0 -translate-y-1/2 z-10">
       <Menu @showUrbanLayers="showUrbanLayers" />
     </div>
     <div ref="mapContainer" class="absolute inset-0 w-full h-full"></div>

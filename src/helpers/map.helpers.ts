@@ -1,19 +1,22 @@
 import maplibregl, { Map } from "maplibre-gl";
-import  { ref } from "vue";
+import  { Ref } from "vue";
 import type { InitMapOptions, UrbanLayer } from "@/types/maps";
 import { isDrawerOpen, soilQuality } from "@/stores";
+import { MaplibreTerradrawControl } from '@watergis/maplibre-gl-terradraw'
+import '@watergis/maplibre-gl-terradraw/dist/maplibre-gl-terradraw.css'
+
 
 let hoveredFeatureId: Ref<string | number | null> | null = null;
 let mapInstance: Map | null = null;
 
 
 export function initMap({
-  container,
-  maps,
-  currentStyle,
-  batiLayerUrl,
-  onLoaded,
-}: InitMapOptions): Map {
+                          container,
+                          maps,
+                          currentStyle,
+                          batiLayerUrl,
+                          onLoaded,
+                        }: InitMapOptions): Map {
   const styleObj = maps.find((s) => s.id === currentStyle);
   if (!styleObj) throw new Error("Invalid style ID");
 
@@ -29,6 +32,12 @@ export function initMap({
       [5.55, 43.45],
     ],
   });
+  const draw = new MaplibreTerradrawControl({
+    modes: ['linestring','polygon','delete'],
+    open: true,
+
+  });
+  map.addControl(draw, 'top-right');
 
   map.on("load", () => {
     addBatiLayer(map, batiLayerUrl);
