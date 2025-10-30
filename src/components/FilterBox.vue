@@ -3,12 +3,14 @@ import { ref, watch } from "vue";
 
 const filters = ref({
   all: true,
+  ground_quality: false,
 });
 
-const emit = defineEmits(["filter-change"]);
+const emit = defineEmits(["filter-change-all-layer"]);
 
 watch(filters, (newFilters) => {
-  emit("filter-change", newFilters);
+  emit("filter-change-all-layer", newFilters);
+  emit('filter-chage-ground-quality-layer', newFilters);
 }, { deep: true });
 
 
@@ -26,10 +28,11 @@ watch(filters, (newFilters) => {
         </div>
 
         <div class="form-control flex flex-col items-center gap-2">
+            <h2 class="text-black">Contraintes</h2>
           <label class="label cursor-pointer gap-2">
             <span class="label-text text-black">Qualité du sol</span>
         </label>
-        <input type="checkbox" class="toggle bg-[#363a0F] border-black" />
+        <input type="checkbox" v-model="filters.ground_quality" class="toggle bg-[#363a0F] border-black" />
         </div>
       </div>
     </div>

@@ -27,6 +27,7 @@ onMounted(() => {
 
   map.on('load', () => {
     addBatiLayer();
+    addGroundLineLayer();
   });
 
   setTimeout(() => {
@@ -41,12 +42,62 @@ function switchMap(id) {
 
   currentStyle.value = id;
 
-  const onStyleLoad = () => addBatiLayer();
+  const onStyleLoad = () => {
+    addBatiLayer();
+    addGroundLineLayer();
+  };
 
   map.setStyle(newStyle.source);
 
   map.once('idle', onStyleLoad);
 }
+
+function addGroundLineLayer(){
+  if(!map)return;
+
+  if(!map.getSource('ground_grip_layer')){
+    map.addSource('ground_grip_layer', {
+      type: 'vector',
+      tiles: [batiLayer],
+      minzoom: 0,
+      maxzoom: 18
+    });
+
+    map.addLayer({
+        'id': 'ground-line',
+        'type': 'line',
+        'source': 'ground_grip_layer',
+        'source-layer': 'ground_grip_layer',
+        'paint': {
+            'line-color': '#088',
+            'line-width': 2
+        }
+    });
+
+    map.addLayer({
+        'id': 'ground-grip-fill',
+        'type': 'fill',
+        'source': 'ground_grip_layer',
+        'source-layer': 'ground_grip_layer',
+        'paint': {
+            'fill-color': [
+                'case',
+                ['boolean', ['feature-state', 'hover'], false],
+                '#8a0623ff',
+                'rgba(204, 158, 6, 1)'
+            ],
+            'fill-opacity': [
+                'case',
+                ['boolean', ['feature-state', 'hover'], false],
+                0.6,
+                0.4
+            ]
+        }
+    });
+  }
+}
+
+
 
 function addBatiLayer(){
   // make sure style is loaded before adding sources/layers
@@ -157,6 +208,19 @@ function handleHoverEvent() {
   });
 }
 
+function toggleGroundQualityLayer(show){
+  if(!map)return;
+  const layers = ['ground-grip-fill', 'ground-line'];
+  layers.forEach(layerId => {
+    if(map.getLayer(layerId)){
+      map.setLayoutProperty(layerId, 'visibility', show ? 'visible' : 'none');
+    }
+  });
+}
+function onFilterChangeGroundQuality(filters){
+  toggleGroundQualityLayer(filters.ground_quality);
+}
+
 function toggleAllLayer(show){
   if(!map)return;
   const layers = ['batiments-fill', 'batiments-line'];
@@ -180,7 +244,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="relative w-full h-full">
     <div class="absolute top-[15%] right-4 -translate-y-1/2 z-30">
-      <FilterBox @filter-change="onFilterChange"/>
+      <FilterBox @filter-change-all-layer="onFilterChange" @filter-chage-ground-quality-layer="onFilterChangeGroundQuality"/>
     </div>
     <div ref="mapContainer" class="absolute inset-0 w-full h-full"></div>
     <div
