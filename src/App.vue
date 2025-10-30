@@ -1,20 +1,21 @@
 <script setup>
 import MapView from "./components/MapView.vue";
 import Logo from './assets/images/logo_.png';
-import { isDrawerOpen, soilQuality } from "@/stores";
+import { isDrawerOpen, soilQuality, floodZone } from "@/stores";
 </script>
 
 <template>
   <!-- Drawer wrapper (no lg:drawer-open) -->
   <div class="drawer h-screen">
     <!-- Drawer toggle -->
-    <input id="my-drawer-3" type="checkbox" class="drawer-toggle" v-model="isDrawerOpen"/>
+    <input id="my-drawer-3" type="checkbox" class="drawer-toggle" v-model="isDrawerOpen" />
 
     <!-- Drawer content -->
     <div class="drawer-content flex flex-col">
       <!-- 🌟 Floating logo card (replaces navbar) -->
-      <div class="absolute top-5 left-5 bg-neutral-content/90 p-3 rounded-xl shadow-lg z-30 flex items-center justify-center">
-        <img :src="Logo" alt="CHUTT Logo" class="h-auto w-65"  />
+      <div
+        class="absolute top-5 left-5 bg-neutral-content/90 p-3 rounded-xl shadow-lg z-30 flex items-center justify-center">
+        <img :src="Logo" alt="CHUTT Logo" class="h-auto w-65" />
       </div>
 
       <!-- Main map content -->
@@ -31,7 +32,7 @@ import { isDrawerOpen, soilQuality } from "@/stores";
         <li class="w-full">
           <a
             class="w-full flex justify-center items-center hover:bg-transparent active:bg-transparent focus:bg-transparent">
-            <div class="h-34" ></div>
+            <div class="h-34"></div>
           </a>
         </li>
         <!-- Collapsible Item 1 -->
@@ -61,7 +62,7 @@ import { isDrawerOpen, soilQuality } from "@/stores";
               <ChevronDown class="w-4 h-4" />
             </summary>
             <ul class="ml-6">
-              <li><a class="text-black hover:bg-neutral-300">Oui</a></li>
+              <li><a class="text-black hover:bg-neutral-300">{{ floodZone }}</a></li>
             </ul>
           </details>
         </li>

@@ -1,1 +1,1 @@
-export { isDrawerOpen, soilQuality } from "@/stores/drawer.state";
+export { isDrawerOpen, soilQuality,floodZone} from "@/stores/drawer.state";

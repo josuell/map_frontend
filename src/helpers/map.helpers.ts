@@ -1,11 +1,10 @@
-import maplibregl, { Map } from "maplibre-gl";
-import  { ref } from "vue";
-import type { InitMapOptions, UrbanLayer } from "@/types/maps";
-import { isDrawerOpen, soilQuality } from "@/stores";
+import maplibregl, { Map } from 'maplibre-gl'
+import { ref } from 'vue'
+import type { InitMapOptions, UrbanLayer } from '@/types/maps'
+import { floodZone, isDrawerOpen, soilQuality } from '@/stores'
 
-let hoveredFeatureId: Ref<string | number | null> | null = null;
-let mapInstance: Map | null = null;
-
+let hoveredFeatureId: Ref<string | number | null> | null = null
+let mapInstance: Map | null = null
 
 export function initMap({
   container,
@@ -14,8 +13,8 @@ export function initMap({
   batiLayerUrl,
   onLoaded,
 }: InitMapOptions): Map {
-  const styleObj = maps.find((s) => s.id === currentStyle);
-  if (!styleObj) throw new Error("Invalid style ID");
+  const styleObj = maps.find((s) => s.id === currentStyle)
+  if (!styleObj) throw new Error('Invalid style ID')
 
   const map = new maplibregl.Map({
     container,
@@ -28,142 +27,131 @@ export function initMap({
       [5.11, 43.17],
       [5.55, 43.45],
     ],
-  });
+  })
 
-  map.on("load", () => {
-    addBatiLayer(map, batiLayerUrl);
-    onLoaded?.(map);
-  });
+  map.on('load', () => {
+    addBatiLayer(map, batiLayerUrl)
+    onLoaded?.(map)
+  })
 
-  mapInstance = map;
-  return map;
+  mapInstance = map
+  return map
 }
 
 export function addBatiLayer(map: Map, batiLayer: string) {
   if (!map.style || !map.isStyleLoaded?.()) {
-    map.once("styledata", () => setTimeout(() => addBatiLayer(map, batiLayer), 50));
-    return;
+    map.once('styledata', () => setTimeout(() => addBatiLayer(map, batiLayer), 50))
+    return
   }
 
-  if (!map.getSource("bati_marseille_layer")) {
-    map.addSource("bati_marseille_layer", {
-      type: "vector",
+  if (!map.getSource('bati_marseille_layer')) {
+    map.addSource('bati_marseille_layer', {
+      type: 'vector',
       tiles: [batiLayer],
       minzoom: 8,
       maxzoom: 18,
-    });
+    })
   }
 
-  if (!map.getLayer("batiments-fill")) {
+  if (!map.getLayer('batiments-fill')) {
     map.addLayer({
-      id: "batiments-fill",
-      type: "fill",
-      source: "bati_marseille_layer",
-      "source-layer": "bati_marseille_layer",
+      id: 'batiments-fill',
+      type: 'fill',
+      source: 'bati_marseille_layer',
+      'source-layer': 'bati_marseille_layer',
       paint: {
-        "fill-color": [
-          "case",
-          ["boolean", ["feature-state", "hover"], false],
-          "#FFC107",
-          "#088",
-        ],
-        "fill-opacity": [
-          "case",
-          ["boolean", ["feature-state", "hover"], false],
-          0.6,
-          0.4,
-        ],
+        'fill-color': ['case', ['boolean', ['feature-state', 'hover'], false], '#FFC107', '#088'],
+        'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.6, 0.4],
       },
-    });
+    })
   }
 
-  if (!map.getLayer("batiments-line")) {
+  if (!map.getLayer('batiments-line')) {
     map.addLayer({
-      id: "batiments-line",
-      type: "line",
-      source: "bati_marseille_layer",
-      "source-layer": "bati_marseille_layer",
+      id: 'batiments-line',
+      type: 'line',
+      source: 'bati_marseille_layer',
+      'source-layer': 'bati_marseille_layer',
       paint: {
-        "line-color": "#088",
-        "line-width": 2,
+        'line-color': '#088',
+        'line-width': 2,
       },
-    });
+    })
   }
 
-  handleHoverEvent(map);
+  
+  handleHoverEvent(map)
 }
 
 export function handleHoverEvent(map: Map) {
   try {
-    map.off("mousemove", "batiments-fill");
-    map.off("mouseleave", "batiments-fill");
+    map.off('mousemove', 'batiments-fill')
+    map.off('mouseleave', 'batiments-fill')
   } catch {
     // ignore
   }
 
-  map.on("mousemove", "batiments-fill", (e) => {
-    if (!e.features?.length) return;
-    const feature = e.features[0];
+  map.on('mousemove', 'batiments-fill', (e) => {
+    if (!e.features?.length) return
+    const feature = e.features[0]
     const fid =
-      feature.id ??
-      feature.properties?.id ??
-      feature.properties?.fid ??
-      feature.properties?.pk;
-    if (fid == null) return;
+      feature.id ?? feature.properties?.id ?? feature.properties?.fid ?? feature.properties?.pk
+    if (fid == null) return
 
     if (hoveredFeatureId?.value != null && hoveredFeatureId.value !== fid) {
       map.setFeatureState(
         {
-          source: "bati_marseille_layer",
-          sourceLayer: "bati_marseille_layer",
+          source: 'bati_marseille_layer',
+          sourceLayer: 'bati_marseille_layer',
           id: hoveredFeatureId.value,
         },
-        { hover: false }
-      );
+        { hover: false },
+      )
     }
 
-    hoveredFeatureId!.value = fid;
+    hoveredFeatureId!.value = fid
     map.setFeatureState(
       {
-        source: "bati_marseille_layer",
-        sourceLayer: "bati_marseille_layer",
+        source: 'bati_marseille_layer',
+        sourceLayer: 'bati_marseille_layer',
         id: fid,
       },
-      { hover: true }
-    );
+      { hover: true },
+    )
 
-    map.getCanvas().style.cursor = "pointer";
-  });
+    map.getCanvas().style.cursor = 'pointer'
+  })
 
-  map.on("mouseleave", "batiments-fill", () => {
+  map.on('mouseleave', 'batiments-fill', () => {
     if (hoveredFeatureId?.value != null) {
       map.setFeatureState(
         {
-          source: "bati_marseille_layer",
-          sourceLayer: "bati_marseille_layer",
+          source: 'bati_marseille_layer',
+          sourceLayer: 'bati_marseille_layer',
           id: hoveredFeatureId.value,
         },
-        { hover: false }
-      );
+        { hover: false },
+      )
     }
-    hoveredFeatureId!.value = null;
-    map.getCanvas().style.cursor = "";
-  });
+    hoveredFeatureId!.value = null
+    map.getCanvas().style.cursor = ''
+  })
 
-  map.on("click", "batiments-fill", (e: MouseEvent & { features?: any[] }) => {
-    const feature = e.features?.[0];
-    if (!feature) return;
+  map.on('click', 'batiments-fill', (e: MouseEvent & { features?: any[] }) => {
+    const feature = e.features?.[0]
+    if (!feature) return
 
-    const properties = feature.properties;
-    isDrawerOpen.value = true; // reactive drawer toggle
-    soilQuality.value = properties["argiles_alea"] ?? "Inconnu";
-  });
+    const properties = feature.properties
+    isDrawerOpen.value = true // reactive drawer toggle
+    soilQuality.value = properties['argiles_alea'] ?? 'Inconnu'
+    floodZone.value = properties['zone_inondable'] ? 'Oui' : 'Non'
+  })
 }
 
 export async function showUrbanLayers(map: Map, layer: UrbanLayer) {
   if (layer.visible) {
     if (!map.getSource(layer.sourceName)) {
-      map.addSource(layer.sourceName, layer.source);
+      map.addSource(layer.sourceName, layer.source)
     }
 
     if (!map.getLayer(layer.layerName)) {
@@ -171,15 +159,15 @@ export async function showUrbanLayers(map: Map, layer: UrbanLayer) {
         id: layer.layerName,
         type: layer.layerType as any,
         source: layer.sourceName,
-        layout: { visibility: "visible" },
+        layout: { visibility: 'visible' },
         paint: layer.paint as any,
-      });
+      })
     } else {
-      map.setLayoutProperty(layer.layerName, "visibility", "visible");
+      map.setLayoutProperty(layer.layerName, 'visibility', 'visible')
     }
   } else {
     if (map.getLayer(layer.layerName)) {
-      map.setLayoutProperty(layer.layerName, "visibility", "none");
+      map.setLayoutProperty(layer.layerName, 'visibility', 'none')
     }
   }
 }
