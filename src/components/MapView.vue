@@ -3,13 +3,17 @@ import { ref, onMounted, onBeforeUnmount } from "vue";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { maps } from "@/data";
 import Menu from "@/components/Menu.vue";
-import { initMap, showUrbanLayers as showUrbanLayerHelper } from "@/helpers";
-import type { Map,UrbanLayer } from "@/types/maps";
+import { initMap, addBatiLayer, showUrbanLayers as showUrbanLayerHelper } from "@/helpers";
+import type { Map, UrbanLayer } from "@/types/maps";
 
 const mapContainer = ref<HTMLElement | null>(null);
 const currentStyle = ref<string>("osm");
 let map: Map | null = null;
 
+// On garde ici les couches urbaines actives
+const activeUrbanLayers = ref<UrbanLayer[]>([]);
+
+// URL de la couche bâtiment
 const batiLayer = import.meta.env.VITE_API_URL + import.meta.env.VITE_BATI_LAYER_URL;
 
 onMounted(() => {
@@ -20,26 +24,69 @@ onMounted(() => {
     maps,
     currentStyle: currentStyle.value,
     batiLayerUrl: batiLayer,
+    onLoaded: () => {
+      // Quand la carte est initialisée
+      activeUrbanLayers.value.forEach((layer) => {
+        if (layer.visible) showUrbanLayerHelper(map!, layer);
+      });
+    },
   });
 
   setTimeout(() => map?.resize(), 200);
 });
 
-function switchMap(id: string) {
+/**
+ * Change le fond de carte tout en gardant les couches urbaines visibles
+ */
+async function switchMap(id: string) {
   if (!map) return;
+
   const newStyle = maps.find((s) => s.id === id);
   if (!newStyle) return;
+
   currentStyle.value = id;
   map.setStyle(newStyle.source);
-  map.once("idle", () => {
-    import("@/helpers/map.helpers").then(({ addBatiLayer }) =>
-      addBatiLayer(map!, batiLayer)
-    );
+
+  map.once("styledata", () => {
+    const waitForStyle = () => {
+      if (!map!.isStyleLoaded()) {
+        requestAnimationFrame(waitForStyle);
+        return;
+      }
+
+      // ✅ Le style est prêt ici
+      addBatiLayer(map!, batiLayer);
+
+      for (const layer of activeUrbanLayers.value) {
+        if (layer.visible) {
+          if (map!.getSource(layer.sourceName)) {
+            map!.removeSource(layer.sourceName);
+          }
+          if (map!.getLayer(layer.layerName)) {
+            map!.removeLayer(layer.layerName);
+          }
+
+          showUrbanLayerHelper(map!, { ...layer, visible: true });
+        }
+      }
+    };
+
+    waitForStyle();
   });
 }
-
-const showUrbanLayers = (layer: UrbanLayer) => {
+/**
+ * Affichage des couches dans le menu
+ */
+function showUrbanLayers(layer: UrbanLayer) {
   if (!map) return;
+
+  const existing = activeUrbanLayers.value.find((l) => l.layerName === layer.layerName);
+  if (existing) {
+    existing.visible = layer.visible;
+  } else {
+    activeUrbanLayers.value.push(layer);
+  }
+
   showUrbanLayerHelper(map, layer);
 }
 

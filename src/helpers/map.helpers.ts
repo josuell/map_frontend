@@ -176,6 +176,7 @@ export async function showUrbanLayers(map: Map, layer: UrbanLayer) {
     }
 
     if (!map.getLayer(layer.layerName)) {
+      console.log("layer is visible");
       map.addLayer({
         id: layer.layerName,
         type: layer.layerType as any,
@@ -184,11 +185,23 @@ export async function showUrbanLayers(map: Map, layer: UrbanLayer) {
         paint: layer.paint as any,
       });
     } else {
+      console.log("no layer");
       map.setLayoutProperty(layer.layerName, "visibility", "visible");
     }
   } else {
+    console.log("change visibility layer ");
     if (map.getLayer(layer.layerName)) {
       map.setLayoutProperty(layer.layerName, "visibility", "none");
     }
   }
 }
+
+export function changeMultiLayerVisibility(map:Map, baseLayer:UrbanLayer, visible:boolean) {
+  if (map.getLayer(baseLayer.name)) {
+    map.setLayoutProperty(baseLayer.name, "visibility", visible ? "visible" : "none")
+  }
+
+  baseLayer.visible = visible;
+}
+
+
