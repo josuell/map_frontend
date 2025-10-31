@@ -1,9 +1,9 @@
 import maplibregl, { Map } from 'maplibre-gl'
-import { ref } from 'vue'
+import { ref,Ref } from 'vue'
 import type { InitMapOptions, UrbanLayer } from '@/types/maps'
 import { floodZone, isDrawerOpen, soilQuality } from '@/stores'
 
-let hoveredFeatureId: Ref<string | number | null> | null = null
+let hoveredFeatureId: Ref<string | number | null> | null = ref<null>
 let mapInstance: Map | null = null
 
 export function initMap({
@@ -38,21 +38,29 @@ export function initMap({
   return map
 }
 
-export function addBatiLayer(map: Map, batiLayer: string) {
+export function addBatiLayer(map: Map,batiLayerUrl:string) {
+  // make sure style is loaded before adding sources/layers
   if (!map.style || !map.isStyleLoaded?.()) {
-    map.once('styledata', () => setTimeout(() => addBatiLayer(map, batiLayer), 50))
+    // if style not loaded yet, listen once and retry
+    console.log('[addBatiLayer] style not loaded, will wait for style.load')
+    map.once('styledata', () => {
+      // slight delay to ensure style internals ready
+      setTimeout(() => addBatiLayer(map,batiLayerUrl), 50)
+    })
     return
   }
 
+  // add source if missing
   if (!map.getSource('bati_marseille_layer')) {
     map.addSource('bati_marseille_layer', {
       type: 'vector',
-      tiles: [batiLayer],
+      tiles: [batiLayerUrl],
       minzoom: 8,
       maxzoom: 18,
     })
   }
 
+  // Fill layer
   if (!map.getLayer('batiments-fill')) {
     map.addLayer({
       id: 'batiments-fill',
@@ -66,6 +74,7 @@ export function addBatiLayer(map: Map, batiLayer: string) {
     })
   }
 
+  // Line layer
   if (!map.getLayer('batiments-line')) {
     map.addLayer({
       id: 'batiments-line',
@@ -79,8 +88,53 @@ export function addBatiLayer(map: Map, batiLayer: string) {
     })
   }
 
-  
+  // Rebind hover safely
   handleHoverEvent(map)
+}
+
+export function addGroundLineLayer(map : Map,batiLayerUrl:string) {
+  if(!map)return;
+ 
+  if(!map.getSource('ground_grip_layer')){
+    map.addSource('ground_grip_layer', {
+      type: 'vector',
+      tiles: [batiLayerUrl],
+      minzoom: 0,
+      maxzoom: 18
+    });
+ 
+    map.addLayer({
+        'id': 'ground-line',
+        'type': 'line',
+        'source': 'ground_grip_layer',
+        'source-layer': 'ground_grip_layer',
+        'paint': {
+            'line-color': '#088',
+            'line-width': 2
+        }
+    });
+ 
+    map.addLayer({
+        'id': 'ground-grip-fill',
+        'type': 'fill',
+        'source': 'ground_grip_layer',
+        'source-layer': 'ground_grip_layer',
+        'paint': {
+            'fill-color': [
+                'case',
+                ['boolean', ['feature-state', 'hover'], false],
+                '#8a0623ff',
+                'rgba(204, 158, 6, 1)'
+            ],
+            'fill-opacity': [
+                'case',
+                ['boolean', ['feature-state', 'hover'], false],
+                0.6,
+                0.4
+            ]
+        }
+    });
+  }
 }
 
 export function handleHoverEvent(map: Map) {

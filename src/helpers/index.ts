@@ -1,1 +1,1 @@
-export { initMap,showUrbanLayers } from './map.helpers';
+export { initMap,showUrbanLayers,addBatiLayer,addGroundLineLayer } from './map.helpers';

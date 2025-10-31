@@ -134,7 +134,6 @@ function toggleMenu(){
 </script>
 
 <template>
-
   <div class="absolute top-[10%] right-4 z-50">
     <button
       @click="toggleMenu"

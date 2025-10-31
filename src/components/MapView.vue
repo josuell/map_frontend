@@ -2,9 +2,9 @@
 import { ref, onMounted, onBeforeUnmount } from "vue";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { maps } from "@/data";
-import Menu from "@/components/Menu.vue";
-import { initMap, showUrbanLayers as showUrbanLayerHelper } from "@/helpers";
-import type { Map,UrbanLayer } from "@/types/maps";
+import { Menu, FilterBox } from "@/components";
+import { initMap, showUrbanLayers as showUrbanLayerHelper, addBatiLayer, addGroundLineLayer } from "@/helpers";
+import type { Map, UrbanLayer } from "@/types/maps";
 
 const mapContainer = ref<HTMLElement | null>(null);
 const currentStyle = ref<string>("osm");
@@ -32,9 +32,8 @@ function switchMap(id: string) {
   currentStyle.value = id;
   map.setStyle(newStyle.source);
   map.once("idle", () => {
-    import("@/helpers/map.helpers").then(({ addBatiLayer }) =>
-      addBatiLayer(map!, batiLayer)
-    );
+    addBatiLayer(map!, batiLayer);
+    addGroundLineLayer(map!, batiLayer);
   });
 }
 
@@ -51,9 +50,10 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="relative w-full h-full">
-    <div class="absolute top-[10%] right-4 -translate-y-1/2 z-50">
-      <Menu @showUrbanLayers="showUrbanLayers" />
+    <div>
+        <Menu @showUrbanLayers="showUrbanLayers" />
     </div>
+
     <div ref="mapContainer" class="absolute inset-0 w-full h-full"></div>
     <div
       class="absolute bottom-5 right-5 flex flex-row gap-2.5 bg-white/85 p-2.5 rounded-xl shadow-[0_2px_6px_rgba(0,0,0,0.25)] z-20">
