@@ -3,7 +3,7 @@ import { ref, onMounted, onBeforeUnmount } from "vue";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { maps } from "@/data";
 import Menu from "@/components/Menu.vue";
-import { initMap, addBatiLayer, showUrbanLayers as showUrbanLayerHelper } from "@/helpers";
+import { initMap, addBatiLayer,setMeasureStyles, showUrbanLayers as showUrbanLayerHelper } from "@/helpers";
 import type { Map, UrbanLayer } from "@/types/maps";
 
 const mapContainer = ref<HTMLElement | null>(null);
@@ -29,6 +29,7 @@ onMounted(() => {
       activeUrbanLayers.value.forEach((layer) => {
         if (layer.visible) showUrbanLayerHelper(map!, layer);
       });
+      setMeasureStyles();
     },
   });
 
@@ -87,6 +88,7 @@ function showUrbanLayers(layer: UrbanLayer) {
     activeUrbanLayers.value.push(layer);
   }
 
+  console.log("LLLLLLLLLLLLLLL  ", layer)
   showUrbanLayerHelper(map, layer);
 }
 

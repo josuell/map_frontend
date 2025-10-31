@@ -2,13 +2,13 @@ import maplibregl, { Map } from "maplibre-gl";
 import  { Ref } from "vue";
 import type { InitMapOptions, UrbanLayer } from "@/types/maps";
 import { isDrawerOpen, soilQuality } from "@/stores";
-import { MaplibreTerradrawControl } from '@watergis/maplibre-gl-terradraw'
+import { MaplibreMeasureControl } from '@watergis/maplibre-gl-terradraw'
 import '@watergis/maplibre-gl-terradraw/dist/maplibre-gl-terradraw.css'
 
 
 let hoveredFeatureId: Ref<string | number | null> | null = null;
 let mapInstance: Map | null = null;
-
+const BLUE_COLOR = '#007bff';
 
 export function initMap({
                           container,
@@ -32,12 +32,12 @@ export function initMap({
       [5.55, 43.45],
     ],
   });
-  const draw = new MaplibreTerradrawControl({
-    modes: ['linestring','polygon','delete'],
+  const measure = new MaplibreMeasureControl({
+    modes: ["linestring", "polygon", "delete"],
     open: true,
-
+    computeElevation: false,
   });
-  map.addControl(draw, 'top-right');
+  map.addControl(measure, "top-right");
 
   map.on("load", () => {
     addBatiLayer(map, batiLayerUrl);
@@ -46,6 +46,81 @@ export function initMap({
 
   mapInstance = map;
   return map;
+}
+
+
+/**
+
+ * fonction qui change le style des formes dans maplibre
+
+ * */
+
+export function setMeasureStyles() {
+
+  const layerIDs = [
+
+    'td-measure-linestring',
+
+    'td-measure-polygon',
+
+    'td-measure-polygon-outline',
+
+    'td-measure-line-node'
+
+  ];
+
+
+
+  let allLayersExist = true;
+
+  if(!mapInstance)return;
+
+  layerIDs.forEach(id => {
+
+
+
+    if (mapInstance?.getLayer(id)) {
+
+      if (id.includes('linestring') || id.includes('outline')) {
+
+        mapInstance?.setPaintProperty(id, 'line-color', BLUE_COLOR);
+
+        mapInstance?.setPaintProperty(id, 'line-width', 3);
+
+      } else if (id.includes('polygon')) {
+
+        mapInstance?.setPaintProperty(id, 'fill-color', BLUE_COLOR);
+
+        mapInstance?.setPaintProperty(id, 'fill-opacity', 0.15);
+
+      } else if (id.includes('node')) {
+
+        mapInstance?.setPaintProperty(id, 'circle-color', '#0056b3');
+
+        mapInstance?.setPaintProperty(id, 'circle-radius', 5);
+
+      }
+
+    } else {
+
+      allLayersExist = false;
+
+    }
+
+  });
+
+
+
+  if (!allLayersExist) {
+
+    setTimeout(setMeasureStyles, 200);
+
+  } else {
+
+    console.log("Styles de mesure appliqués avec succès !");
+
+  }
+
 }
 
 export function addBatiLayer(map: Map, batiLayer: string) {
@@ -170,13 +245,13 @@ export function handleHoverEvent(map: Map) {
 }
 
 export async function showUrbanLayers(map: Map, layer: UrbanLayer) {
+
   if (layer.visible) {
     if (!map.getSource(layer.sourceName)) {
       map.addSource(layer.sourceName, layer.source);
     }
 
     if (!map.getLayer(layer.layerName)) {
-      console.log("layer is visible");
       map.addLayer({
         id: layer.layerName,
         type: layer.layerType as any,
@@ -185,23 +260,15 @@ export async function showUrbanLayers(map: Map, layer: UrbanLayer) {
         paint: layer.paint as any,
       });
     } else {
-      console.log("no layer");
       map.setLayoutProperty(layer.layerName, "visibility", "visible");
     }
   } else {
-    console.log("change visibility layer ");
     if (map.getLayer(layer.layerName)) {
       map.setLayoutProperty(layer.layerName, "visibility", "none");
     }
   }
+
 }
 
-export function changeMultiLayerVisibility(map:Map, baseLayer:UrbanLayer, visible:boolean) {
-  if (map.getLayer(baseLayer.name)) {
-    map.setLayoutProperty(baseLayer.name, "visibility", visible ? "visible" : "none")
-  }
-
-  baseLayer.visible = visible;
-}
 
 

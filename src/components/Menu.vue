@@ -1,133 +1,17 @@
 <script setup lang="ts">
 import { ref, watch , toRaw, type Ref }  from "vue";
 import type { UrbanLayer, LayersRecord } from "@/types/maps";
+import {layers,isMenuOpen} from '@/stores';
 
-const isMenuOpen: Ref<boolean> = ref(false);
 
-const  layers: Ref<LayersRecord>= ref({
-  pinel_abc: {
-    name: "PLUi",
-    visible: false,
-    layerName: "pinelLayer",
-    sourceName: "pinelSource",
-    layerType: "raster",
-    source: {
-      type: "raster",
-      tiles: [
-        'https://datacarto.open-datara.fr/wms?' +
-        'SERVICE=WMS&VERSION=1.3.0' +
-        '&REQUEST=GetMap' +
-        '&LAYERS=l_zonage_abc_s_r84' +
-        '&STYLES=' +
-        '&FORMAT=image/png' +
-        '&TRANSPARENT=true' +
-        '&CRS=EPSG:3857' +
-        '&WIDTH=256' +
-        '&HEIGHT=256' +
-        '&BBOX={bbox-epsg-3857}',
-      ],
-      tileSize: 256,
-    },
-    paint: {
-      "raster-opacity": 0.7,
-    },
-  },
-  plu: {
-    name: "PLU",
-    visible: false,
-    layerName: "pluLayer",
-    sourceName: "pluSource",
-    layerType: "raster",
-    source: {
-      type: "raster",
-      tiles: [
-        'https://data.geopf.fr/wms-v/ows?' +
-        'LAYERS=zone_secteur' +
-        '&Service=WMS' +
-        '&Request=GetMap' +
-        '&Version=1.3.0' +
-        '&Format=image/png' +
-        '&TRANSPARENT=true' +
-        '&CRS=EPSG:3857' +
-        '&STYLES=&WIDTH=256&HEIGHT=256' +
-        '&BBOX={bbox-epsg-3857}',
-      ],
-      tileSize: 256,
-    },
-    paint: {
-      "raster-opacity": 0.5,
-    },
-  },
-  limite: {
-    name: "Limites administratives",
-    visible: false,
-    layerName: "limitLayer",
-    sourceName: "limiteSource",
-    layerType: "raster",
-    source: {
-      type: "raster",
-      tiles: [
-        "https://data.geopf.fr/wmts?" +
-        "SERVICE=WMTS" +
-        "&VERSION=1.0.0" +
-        "&REQUEST=GetTile" +
-        "&LAYER=LIMITES_ADMINISTRATIVES_EXPRESS.LATEST" +
-        "&STYLE=normal" +
-        "&TILEMATRIXSET=PM" +
-        "&FORMAT=image/png" +
-        "&TileMatrix={z}" +
-        "&TileCol={x}" +
-        "&TileRow={y}",
-      ],
-      tileSize: 256,
-    },
-    paint: {
-      "raster-opacity": 0.5,
-    },
-  },
-  cadastre:{
-    name: "Cadastre",
-    visible: false,
-    layerName: "cadastreLayer",
-    sourceName: "cadastreSource",
-    layerType: "raster",
-    source: {
-      type: "raster",
-      tiles: [
-        'https://data.geopf.fr/wms-v/ows?' +
-        'layers=CADASTRALPARCELS.PCI_VECTEUR' +
-        '&Service=WMS' +
-        '&Request=GetMap' +
-        '&Version=1.3.0' +
-        '&Format=image/png' +
-        '&TRANSPARENT=true' +
-        '&CRS=EPSG:3857' +
-        '&STYLES=&WIDTH=256&HEIGHT=256' +
-        '&BBOX={bbox-epsg-3857}'
-      ],
-      tileSize: 256,
-      attribution:
-        '<a href="https://www.ign.fr/" target="_blank">' +
-        '<img src="https://data.geopf.fr/annexes/ressources/logos/ign.gif" alt="IGN" style="height:1em;">' +
-        '</a>',
 
-    },
-    paint: {
-      "raster-opacity": 0.7,
-    }
-
-  },
-});
 
 const emitMenu = defineEmits<{
   (e: "showUrbanLayers", payload: UrbanLayer | LayersRecord): void
 }>();
 
-watch(layers,(newLayer) => {
-  emitMenu("showUrbanLayers", newLayer as LayersRecord);
-},{deep:true});
-
 function toggleMenu(){
+  console.log("toggleMenu", isMenuOpen);
   isMenuOpen.value = !isMenuOpen.value;
 }
 

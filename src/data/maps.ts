@@ -14,6 +14,7 @@ const osm : Basemap = {
   thumbnail:osmThumbnail,
   source: {
     version: 8,
+    glyphs: "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",
     sources: {
       "osm-tiles": {
         type: "raster",
@@ -44,6 +45,7 @@ const ignPlan : Basemap = {
   thumbnail: ignPlanThumbnail,
   source: {
     version: 8,
+    glyphs: "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",
     sources: {
       "ign-plan-tiles": {
         type: "raster",
@@ -72,6 +74,7 @@ const ignOrtho : Basemap = {
   thumbnail:ignOrthoThumbnail,
   source: {
     version: 8,
+    glyphs: "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",
     sources: {
       "ign-ortho-tiles": {
         type: "raster",
