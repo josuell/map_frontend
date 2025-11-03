@@ -49,6 +49,10 @@ onBeforeUnmount(() => {
   map = null;
 });
 
+function onFilterChangeGroundQuality(filters: Filters) {
+  console.log('Ground Quality Filter Changed:', filters);
+  toggleGroundQualityLayer(map, filters.ground_quality)
+}
 
 function onFilterChange(filters: Filters) {
   console.log('All Layer Filter Changed:', filters);

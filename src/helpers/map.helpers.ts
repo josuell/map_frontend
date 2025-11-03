@@ -30,6 +30,8 @@ export function initMap({
   })
 
   map.on('load', () => {
+    console.log('Map loaded with style:',map)
+    console.log('Map loaded with style:',batiLayerUrl)
     addBatiLayer(map, batiLayerUrl)
     onLoaded?.(map)
   })
