@@ -1,6 +1,6 @@
 import maplibregl, { Map } from 'maplibre-gl'
-import { ref,Ref } from 'vue'
-import type { InitMapOptions, UrbanLayer } from '@/types/maps'
+import { ref, Ref } from 'vue'
+import type { InitMapOptions, UrbanLayer } from '@/types'
 import { floodZone, isDrawerOpen, soilQuality } from '@/stores'
 
 let hoveredFeatureId: Ref<string | number | null> | null = ref<null>
@@ -38,14 +38,14 @@ export function initMap({
   return map
 }
 
-export function addBatiLayer(map: Map,batiLayerUrl:string) {
+export function addBatiLayer(map: Map, batiLayerUrl: string) {
   // make sure style is loaded before adding sources/layers
   if (!map.style || !map.isStyleLoaded?.()) {
     // if style not loaded yet, listen once and retry
     console.log('[addBatiLayer] style not loaded, will wait for style.load')
     map.once('styledata', () => {
       // slight delay to ensure style internals ready
-      setTimeout(() => addBatiLayer(map,batiLayerUrl), 50)
+      setTimeout(() => addBatiLayer(map, batiLayerUrl), 50)
     })
     return
   }
@@ -92,48 +92,43 @@ export function addBatiLayer(map: Map,batiLayerUrl:string) {
   handleHoverEvent(map)
 }
 
-export function addGroundLineLayer(map : Map,batiLayerUrl:string) {
-  if(!map)return;
- 
-  if(!map.getSource('ground_grip_layer')){
+export function addGroundLineLayer(map: Map, batiLayerUrl: string) {
+  if (!map) return
+
+  if (!map.getSource('ground_grip_layer')) {
     map.addSource('ground_grip_layer', {
       type: 'vector',
       tiles: [batiLayerUrl],
       minzoom: 0,
-      maxzoom: 18
-    });
- 
+      maxzoom: 18,
+    })
+
     map.addLayer({
-        'id': 'ground-line',
-        'type': 'line',
-        'source': 'ground_grip_layer',
-        'source-layer': 'ground_grip_layer',
-        'paint': {
-            'line-color': '#088',
-            'line-width': 2
-        }
-    });
- 
+      id: 'ground-line',
+      type: 'line',
+      source: 'ground_grip_layer',
+      'source-layer': 'ground_grip_layer',
+      paint: {
+        'line-color': '#088',
+        'line-width': 2,
+      },
+    })
+
     map.addLayer({
-        'id': 'ground-grip-fill',
-        'type': 'fill',
-        'source': 'ground_grip_layer',
-        'source-layer': 'ground_grip_layer',
-        'paint': {
-            'fill-color': [
-                'case',
-                ['boolean', ['feature-state', 'hover'], false],
-                '#8a0623ff',
-                'rgba(204, 158, 6, 1)'
-            ],
-            'fill-opacity': [
-                'case',
-                ['boolean', ['feature-state', 'hover'], false],
-                0.6,
-                0.4
-            ]
-        }
-    });
+      id: 'ground-grip-fill',
+      type: 'fill',
+      source: 'ground_grip_layer',
+      'source-layer': 'ground_grip_layer',
+      paint: {
+        'fill-color': [
+          'case',
+          ['boolean', ['feature-state', 'hover'], false],
+          '#8a0623ff',
+          'rgba(204, 158, 6, 1)',
+        ],
+        'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.6, 0.4],
+      },
+    })
   }
 }
 
@@ -224,4 +219,29 @@ export async function showUrbanLayers(map: Map, layer: UrbanLayer) {
       map.setLayoutProperty(layer.layerName, 'visibility', 'none')
     }
   }
+}
+
+export function toggleGroundQualityLayer(map: Map | null, show: boolean) {
+  console.log('map:', map)
+  if (!map) return
+  const layers = ['ground-grip-fill', 'ground-line']
+  layers.forEach((layerId) => {
+    if (map.getLayer(layerId)) {
+      console.log('Toggling layer:', layerId, 'to', show ? 'visible' : 'none')
+      console.log('Before setting layout property', map.getLayer(layerId))
+      map.setLayoutProperty(layerId, 'visibility', show ? 'visible' : 'none')
+    }
+  })
+}
+
+export function toggleAllLayer(map: Map | null, show: boolean) {
+  if (!map) return
+  const layers = ['batiments-fill', 'batiments-line']
+  layers.forEach((layerId) => {
+        console.log('layerId:', layerId)
+    console.log('Before setting layout property', map.getLayer(layerId))
+    if (map.getLayer(layerId)) {
+      map.setLayoutProperty(layerId, 'visibility', show ? 'visible' : 'none')
+    }
+  })
 }
