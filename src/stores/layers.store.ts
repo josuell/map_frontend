@@ -1,4 +1,3 @@
-// filepath: /home/tamby/Documents/chutt/chutt-frontend/src/stores/layers.store.ts
 import { defineStore } from "pinia";
 import type { LayersRecord, UrbanLayer } from "@/types/maps";
 import {type Ref, ref,reactive} from "vue";
@@ -117,7 +116,7 @@ export const  layers: Ref<LayersRecord>= reactive({
   },
 });
 export  const isMenuOpen: Ref<boolean> = ref(false);
-export const useLayersStore = defineStore("layers", () => {
+defineStore("layers", () => {
 
   function setLayers(newLayers: LayersRecord) {
     layers.value = { ...newLayers };

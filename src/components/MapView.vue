@@ -1,23 +1,40 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from "vue";
-import "maplibre-gl/dist/maplibre-gl.css";
-import { maps } from "@/data";
-import Menu from "@/components/Menu.vue";
-import { initMap, addBatiLayer,setMeasureStyles, showUrbanLayers as showUrbanLayerHelper } from "@/helpers";
-import type { Map, UrbanLayer } from "@/types/maps";
+import { ref, onMounted, onBeforeUnmount } from 'vue'
+import 'maplibre-gl/dist/maplibre-gl.css'
+import { maps } from '@/data'
+import Menu from '@/components/Menu.vue'
+import {
+  initMap,
+  addBatiLayer,
+  setMeasureStyles,
+  showUrbanLayers as showUrbanLayerHelper,
+  moveDrawLayersToTop,
+} from '@/helpers'
+import type { Map, UrbanLayer } from '@/types/maps'
+import {
+  ensureMeasureControlAttached,
+  tryGetDrawnFeatures,
+  waitForMeasureDrawReady,
+  getMeasureControlInstance,
+  detachMeasureControlIfAttached,
+  reinitMeasureLayersAndLabels
+} from '@/helpers'
+import { MaplibreMeasureControl, FeatureCollection } from '@watergis/maplibre-gl-terradraw'
+import '@watergis/maplibre-gl-terradraw/dist/maplibre-gl-terradraw.css'
 
-const mapContainer = ref<HTMLElement | null>(null);
-const currentStyle = ref<string>("osm");
-let map: Map | null = null;
+const mapContainer = ref<HTMLElement | null>(null)
+const currentStyle = ref<string>('osm')
+let map: Map | null = null
 
 // On garde ici les couches urbaines actives
-const activeUrbanLayers = ref<UrbanLayer[]>([]);
+const activeUrbanLayers = ref<UrbanLayer[]>([])
+let savedDrawingFeatures: any | null = null;
 
 // URL de la couche bâtiment
-const batiLayer = import.meta.env.VITE_API_URL + import.meta.env.VITE_BATI_LAYER_URL;
+const batiLayer = import.meta.env.VITE_API_URL + import.meta.env.VITE_BATI_LAYER_URL
 
 onMounted(() => {
-  if (!mapContainer.value) return;
+  if (!mapContainer.value) return
 
   map = initMap({
     container: mapContainer.value,
@@ -25,77 +42,170 @@ onMounted(() => {
     currentStyle: currentStyle.value,
     batiLayerUrl: batiLayer,
     onLoaded: () => {
-      // Quand la carte est initialisée
       activeUrbanLayers.value.forEach((layer) => {
-        if (layer.visible) showUrbanLayerHelper(map!, layer);
-      });
-      setMeasureStyles();
+        if (layer.visible) showUrbanLayerHelper(map!, layer)
+      })
+      setMeasureStyles()
     },
-  });
+  })
 
-  setTimeout(() => map?.resize(), 200);
-});
+  setTimeout(() => map?.resize(), 200)
+})
 
 /**
  * Change le fond de carte tout en gardant les couches urbaines visibles
  */
+
+// ...existing code...
 async function switchMap(id: string) {
-  if (!map) return;
+  if (!map) return
+  const newStyle = maps.find((s) => s.id === id)
+  if (!newStyle) return
 
-  const newStyle = maps.find((s) => s.id === id);
-  if (!newStyle) return;
+  // 1) sérialiser les tracés actuels
+  const mcBefore = getMeasureControlInstance()
+  savedDrawingFeatures = null; // Clear previous save
 
-  currentStyle.value = id;
-  map.setStyle(newStyle.source);
+  if (mcBefore) {
+    const drawInstance = mcBefore.getTerraDrawInstance();
+    console.log(drawInstance)
+    console.log(drawInstance.getSnapshot())
+    if (drawInstance) {
+      try {
+        savedDrawingFeatures = drawInstance.getSnapshot();
+        console.log(savedDrawingFeatures)
+        console.log('💾 Tracés sauvegardés :', savedDrawingFeatures?.features?.length ?? 0);
+      } catch (e) {
+        console.warn('Erreur getSnapshot() avant switch:', e);
+      }
+    }
+  }
 
-  map.once("styledata", () => {
-    const waitForStyle = () => {
-      if (!map!.isStyleLoaded()) {
-        requestAnimationFrame(waitForStyle);
-        return;
+  // 2) détacher le contrôle pour éviter conflits lors du setStyle
+  try {
+    detachMeasureControlIfAttached()
+  } catch (e) {
+    console.warn('detach failed:', e)
+  }
+
+  // 3) changer le style
+  currentStyle.value = id
+  map.setStyle(newStyle.source)
+
+  // 4) une fois le style chargé, ré-appliquer tout dans l'ordre correct
+  map.once('styledata', () => {
+    ;(async () => {
+      // attendre que le style soit réellement chargé
+      while (!map!.isStyleLoaded()) {
+        await new Promise((r) => requestAnimationFrame(r))
       }
 
-      // ✅ Le style est prêt ici
-      addBatiLayer(map!, batiLayer);
+      // 4.1 re-ajouter le bati
+      try {
+        await addBatiLayer(map!, batiLayer)
+      } catch (e) {
+        console.warn('addBatiLayer failed:', e)
+      }
 
-      for (const layer of activeUrbanLayers.value) {
-        if (layer.visible) {
-          if (map!.getSource(layer.sourceName)) {
-            map!.removeSource(layer.sourceName);
-          }
-          if (map!.getLayer(layer.layerName)) {
-            map!.removeLayer(layer.layerName);
-          }
-
-          showUrbanLayerHelper(map!, { ...layer, visible: true });
+      // 4.2 ré-appliquer tes overlays actives
+      for (const layer of activeUrbanLayers.value.filter((l) => l.visible)) {
+        try {
+          await showUrbanLayerHelper(map!, layer)
+        } catch (e) {
+          console.warn('showUrbanLayerHelper failed:', e)
         }
       }
-    };
 
-    waitForStyle();
-  });
+      // 4.3 ré-attacher le contrôle de mesure
+      try {
+        ensureMeasureControlAttached()
+      } catch (e) {
+        console.warn('ensureMeasureControlAttached failed:', e)
+      }
+
+      // 4.4 attendre que Terradraw expose son API
+
+      // 4.5 restaurer les traces (la fonction ci-dessous récupère l'instance à chaque tentative)
+      const restored = await restoreTerradrawFeatures(savedDrawingFeatures);
+      if (!restored) console.warn('Impossible de restaurer les features Terradraw');
+      await new Promise(r => setTimeout(r, 400));
+      await reinitMeasureLayersAndLabels();
+      // 4.6 finaliser l'ordre / styles
+      setMeasureStyles()
+      moveDrawLayersToTop()
+    })().catch((err) => console.error('Erreur restoration switchMap:', err))
+  })
 }
+
+
+/**
+ * Restaurer les features de Terradraw — NE PAS UTILISER l'instance MC passée précédemment,
+ * récupérer l'instance active via getMeasureControlInstance() à chaque tentative.
+ */
+
+async function restoreTerradrawFeatures(features: FeatureCollection | null): Promise<boolean> {
+  if (!features || features.features?.length === 0) {
+    console.log('No features to restore.');
+    return true;
+  }
+
+  const mcAfter = getMeasureControlInstance();
+  if (!mcAfter) {
+    console.error('Measure control not found for restoration.');
+    return false;
+  }
+
+  const drawInstance = mcAfter.getTerraDrawInstance();
+  if (!drawInstance) {
+    console.error('TerraDraw instance not available for restoration.');
+    return false;
+  }
+
+  try {
+    if (typeof drawInstance.addFeatures === 'function') {
+      drawInstance.addFeatures(features);
+      console.log(`✅ Restauré ${features.length} tracés via addFeatures().`);
+
+      // 👇 Ajouter ceci pour recalculer les mesures et forcer la mise à jour visuelle
+      if (typeof (mcAfter as any).updateMeasurements === 'function') {
+        (mcAfter as any).updateMeasurements();
+        console.log('🔁 Mesures recalculées via updateMeasurements()');
+      } else {
+        // fallback : simuler un “change” sur TerraDraw
+        drawInstance.fire('change');
+      }
+
+      return true;
+    } else {
+      console.error('drawInstance does NOT have the addFeatures function.');
+      return false;
+    }
+  } catch (e) {
+    console.error('Error restoring features:', e);
+    return false;
+  }
+}
+
 /**
  * Affichage des couches dans le menu
  */
 function showUrbanLayers(layer: UrbanLayer) {
-  if (!map) return;
+  if (!map) return
 
-  const existing = activeUrbanLayers.value.find((l) => l.layerName === layer.layerName);
+  const existing = activeUrbanLayers.value.find((l) => l.layerName === layer.layerName)
   if (existing) {
-    existing.visible = layer.visible;
+    existing.visible = layer.visible
   } else {
-    activeUrbanLayers.value.push(layer);
+    activeUrbanLayers.value.push(layer)
   }
 
-  console.log("LLLLLLLLLLLLLLL  ", layer)
-  showUrbanLayerHelper(map, layer);
+  showUrbanLayerHelper(map, layer)
 }
 
 onBeforeUnmount(() => {
-  map?.remove();
-  map = null;
-});
+  map?.remove()
+  map = null
+})
 </script>
 
 <template>
@@ -105,18 +215,23 @@ onBeforeUnmount(() => {
     </div>
     <div ref="mapContainer" class="absolute inset-0 w-full h-full"></div>
     <div
-      class="absolute bottom-5 right-5 flex flex-row gap-2.5 bg-white/85 p-2.5 rounded-xl shadow-[0_2px_6px_rgba(0,0,0,0.25)] z-20">
-      <div v-for="map in maps" :key="map.id" :class="[
-        'flex flex-col items-center cursor-pointer w-[90px] rounded-lg overflow-hidden bg-[#f9f9f9] border-2 border-transparent transition-transform duration-200 ease-in-out hover:shadow-[0_2px_6px_rgba(0,0,0,0.3)]',
-        currentStyle === map.id ? 'border-[#4a90e2] scale-105' : '',
-      ]" @click="switchMap(map.id)">
+      class="absolute bottom-5 right-5 flex flex-row gap-2.5 bg-white/85 p-2.5 rounded-xl shadow-[0_2px_6px_rgba(0,0,0,0.25)] z-20"
+    >
+      <div
+        v-for="map in maps"
+        :key="map.id"
+        :class="[
+          'flex flex-col items-center cursor-pointer w-[90px] rounded-lg overflow-hidden bg-[#f9f9f9] border-2 border-transparent transition-transform duration-200 ease-in-out hover:shadow-[0_2px_6px_rgba(0,0,0,0.3)]',
+          currentStyle === map.id ? 'border-[#4a90e2] scale-105' : '',
+        ]"
+        @click="switchMap(map.id)"
+      >
         <img :src="map.thumbnail" alt="" class="w-full h-[60px] object-cover" />
         <span class="text-[12px] text-center py-1 text-black">{{ map.label }}</span>
       </div>
     </div>
   </div>
 </template>
-
 
 <style scoped>
 #map {

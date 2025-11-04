@@ -11,7 +11,6 @@ const emitMenu = defineEmits<{
 }>();
 
 function toggleMenu(){
-  console.log("toggleMenu", isMenuOpen);
   isMenuOpen.value = !isMenuOpen.value;
 }
 

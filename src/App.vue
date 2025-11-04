@@ -5,25 +5,19 @@ import { isDrawerOpen, soilQuality } from "@/stores";
 </script>
 
 <template>
-  <!-- Drawer wrapper (no lg:drawer-open) -->
   <div class="drawer h-screen">
-    <!-- Drawer toggle -->
     <input id="my-drawer-3" type="checkbox" class="drawer-toggle" v-model="isDrawerOpen"/>
 
-    <!-- Drawer content -->
     <div class="drawer-content flex flex-col">
-      <!-- 🌟 Floating logo card (replaces navbar) -->
       <div class="absolute top-5 left-5 bg-neutral-content/90 p-3 rounded-xl shadow-lg z-30 flex items-center justify-center">
         <img :src="Logo" alt="CHUTT Logo" class="h-auto w-65"  />
       </div>
 
-      <!-- Main map content -->
       <div class="flex-1 relative w-full">
         <MapView />
       </div>
     </div>
 
-    <!-- Drawer side -->
     <div class="drawer-side">
       <label for="my-drawer-3" aria-label="close sidebar" class="drawer-overlay"></label>
       <ul class="menu bg-neutral-content min-h-full w-80 p-4 text-black">
