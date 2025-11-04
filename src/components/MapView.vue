@@ -222,7 +222,7 @@ function onFilterChange(filters: Filters) {
 
 <template>
   <div class="relative w-full h-full">
-    <div class="absolute top-[40%] right-4 -translate-y-1/2 z-50 flex flex-col items-end space-y-2">
+    <div class="absolute top-[30%] right-4 -translate-y-1/2 z-50 flex flex-col items-end space-y-2">
       <Menu @showUrbanLayers="showUrbanLayers" />
       <FilterBox @filter-change-all-layer="onFilterChange"
         @filter-chage-ground-quality-layer="onFilterChangeGroundQuality" />
