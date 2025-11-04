@@ -1,16 +1,14 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { maps } from '@/data'
-import Menu from '@/components/Menu.vue'
 import {
   initMap,
   addBatiLayer,
   setMeasureStyles,
   showUrbanLayers as showUrbanLayerHelper,
-  moveDrawLayersToTop,
+  moveDrawLayersToTop, addGroundLineLayer, toggleAllLayer,
+  toggleGroundQualityLayer
 } from '@/helpers'
-import type { Map, UrbanLayer } from '@/types/maps'
 import {
   ensureMeasureControlAttached,
   tryGetDrawnFeatures,
@@ -21,6 +19,10 @@ import {
 } from '@/helpers'
 import { MaplibreMeasureControl, FeatureCollection } from '@watergis/maplibre-gl-terradraw'
 import '@watergis/maplibre-gl-terradraw/dist/maplibre-gl-terradraw.css'
+import { maps } from "@/data";
+import { Menu, FilterBox } from "@/components";
+import type { UrbanLayer, Filters } from "@/types";
+import { Map } from 'maplibre-gl'
 
 const mapContainer = ref<HTMLElement | null>(null)
 const currentStyle = ref<string>('osm')
@@ -34,7 +36,7 @@ let savedDrawingFeatures: any | null = null;
 const batiLayer = import.meta.env.VITE_API_URL + import.meta.env.VITE_BATI_LAYER_URL
 
 onMounted(() => {
-  if (!mapContainer.value) return
+  if (!mapContainer.value) return;
 
   map = initMap({
     container: mapContainer.value,
@@ -102,7 +104,8 @@ async function switchMap(id: string) {
 
       // 4.1 re-ajouter le bati
       try {
-        await addBatiLayer(map!, batiLayer)
+        await addBatiLayer(map!, batiLayer);
+        await addGroundLineLayer(map!, batiLayer);
       } catch (e) {
         console.warn('addBatiLayer failed:', e)
       }
@@ -203,15 +206,26 @@ function showUrbanLayers(layer: UrbanLayer) {
 }
 
 onBeforeUnmount(() => {
-  map?.remove()
-  map = null
-})
+  map?.remove();
+  map = null;
+});
+
+function onFilterChangeGroundQuality(filters: Filters) {
+  console.log('Ground Quality Filter Changed:', filters);
+  toggleGroundQualityLayer(map, filters.ground_quality)
+}
+
+function onFilterChange(filters: Filters) {
+  toggleAllLayer(map, filters.all)
+}
 </script>
 
 <template>
   <div class="relative w-full h-full">
-    <div class="absolute top-[10%] right-0 -translate-y-1/2 z-10">
+    <div class="absolute top-[40%] right-4 -translate-y-1/2 z-50 flex flex-col items-end space-y-2">
       <Menu @showUrbanLayers="showUrbanLayers" />
+      <FilterBox @filter-change-all-layer="onFilterChange"
+        @filter-chage-ground-quality-layer="onFilterChangeGroundQuality" />
     </div>
     <div ref="mapContainer" class="absolute inset-0 w-full h-full"></div>
     <div

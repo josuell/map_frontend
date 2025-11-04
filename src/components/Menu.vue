@@ -17,8 +17,7 @@ function toggleMenu(){
 </script>
 
 <template>
-
-  <div class="absolute top-[5%] right-4 z-50">
+  <div class="z-50">
     <button
       @click="toggleMenu"
       class="btn btn-square btn-ghost bg-[#3a3f0a] text-white hover:bg-[#6F5D16] transition-all shadow-md z-[60]"

@@ -1,3 +1,5 @@
 export { initMap,showUrbanLayers,addBatiLayer,setMeasureStyles,
     moveDrawLayersToTop,ensureMeasureControlAttached,
-    tryGetDrawnFeatures, waitForMeasureDrawReady,getMeasureControlInstance,detachMeasureControlIfAttached ,reinitMeasureLayersAndLabels} from './map.helpers';
+    tryGetDrawnFeatures,addGroundLineLayer,
+  toggleAllLayer,
+  toggleGroundQualityLayer, waitForMeasureDrawReady,getMeasureControlInstance,detachMeasureControlIfAttached ,reinitMeasureLayersAndLabels} from './map.helpers';
