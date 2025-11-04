@@ -1,9 +1,9 @@
 import maplibregl, { Map } from "maplibre-gl";
-import { MaplibreMeasureControl } from '@watergis/maplibre-gl-terradraw';
+import { MaplibreMeasureControl, FeatureCollection } from '@watergis/maplibre-gl-terradraw';
 import '@watergis/maplibre-gl-terradraw/dist/maplibre-gl-terradraw.css';
 
-import { ref, Ref } from 'vue'
-import type { InitMapOptions, UrbanLayer } from '@/types'
+import {onBeforeUnmount, ref, Ref} from 'vue'
+import type {Filters, InitMapOptions, UrbanLayer} from '@/types'
 import { floodZone, isDrawerOpen, soilQuality } from '@/stores'
 
 let hoveredFeatureId: Ref<string | number | null> | null = ref<null>
@@ -152,7 +152,8 @@ function attachMeasureListeners(drawInstance: any) {
 export function detachMeasureControlIfAttached() {
   try {
     if (measureControlInstance && measureAttachedMap) {
-      try { measureAttachedMap.removeControl(measureControlInstance as any); } catch(e) { /* ignore */ }
+      try { measureAttachedMap.removeControl(measureControlInstance as any); } catch(e) {
+        console.log("error from detache",e) }
     }
   } catch (e) {
     console.warn('[map.helpers] detachMeasureControlIfAttached error:', e);
@@ -177,6 +178,57 @@ export function tryGetDrawnFeatures() {
   }
 }
 
+
+/**
+ * Restaurer les features de Terradraw — NE PAS UTILISER l'instance MC passée précédemment,
+ * récupérer l'instance active via getMeasureControlInstance() à chaque tentative.
+ */
+
+export async function restoreTerradrawFeatures(features: FeatureCollection | null): Promise<boolean> {
+  if (!features || features.features?.length === 0) {
+    console.log('No features to restore.');
+    return true;
+  }
+
+  const mcAfter = getMeasureControlInstance();
+  if (!mcAfter) {
+    console.error('Measure control not found for restoration.');
+    return false;
+  }
+
+  const drawInstance = mcAfter.getTerraDrawInstance();
+  if (!drawInstance) {
+    console.error('TerraDraw instance not available for restoration.');
+    return false;
+  }
+
+  try {
+    if (typeof drawInstance.addFeatures === 'function') {
+      drawInstance.addFeatures(features);
+      console.log(`✅ Restauré ${features.length} tracés via addFeatures().`);
+
+      // 👇 Ajouter ceci pour recalculer les mesures et forcer la mise à jour visuelle
+      if (typeof (mcAfter as any).updateMeasurements === 'function') {
+        (mcAfter as any).updateMeasurements();
+        console.log('🔁 Mesures recalculées via updateMeasurements()');
+      } else {
+        // fallback : simuler un “change” sur TerraDraw
+        // drawInstance.fire('change');
+        console.warn("update not available")
+      }
+
+      return true;
+    } else {
+      console.error('drawInstance does NOT have the addFeatures function.');
+      return false;
+    }
+  } catch (e) {
+    console.error('Error restoring features:', e);
+    return false;
+  }
+}
+
+
 /** attendre que .draw soit initialisé (retourne true si prêt) */
 export function waitForMeasureDrawReady(timeout = 5000): Promise<boolean> {
   console.debug('[map.helpers] waitForMeasureDrawReady start timeout=', timeout);
@@ -193,6 +245,33 @@ export function waitForMeasureDrawReady(timeout = 5000): Promise<boolean> {
     check();
   });
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /**
  * Fonction qui permets de toujours placer des mesures au plus haut des couches
  * */
@@ -208,22 +287,27 @@ export function moveDrawLayersToTop() {
     }
   });
 }
-export async function reinitMeasureLayersAndLabels() {
-  const mc = getMeasureControlInstance();
-  if (!mc) {
-    console.warn('⚠️ reinitMeasureLayersAndLabels: no measure control instance');
-    return;
-  }
+export async function reinitMeasureLayersAndLabels(){
+    const mc = getMeasureControlInstance();
+    if (!mc) {
+      console.warn('⚠️ reinitMeasureLayersAndLabels: no measure control instance');
+      return;
+    }
 
-  const td = mc.getTerraDrawInstance?.();
-  if (!td) {
-    console.warn('⚠️ reinitMeasureLayersAndLabels: no TerraDraw instance');
-    return;
-  }
+    // Vérifiez si mapInstance est défini avant de continuer
+    const map = mapInstance; // 👈 Utilisation de l'instance gérée par votre module
+    if (!map) {
+      console.warn('⚠️ reinitMeasureLayersAndLabels: mapInstance is null');
+      return;
+    }
 
-  try {
-    // Vérifie et recrée les couches manquantes
-    const map = (td as any).map;
+    const td = mc.getTerraDrawInstance?.();
+    if (!td) {
+      console.warn('⚠️ reinitMeasureLayersAndLabels: no TerraDraw instance');
+      return;
+    }
+
+    try {
     const existingLayers = map.getStyle().layers.map(l => l.id);
 
     const expectedLayers = [
@@ -250,7 +334,7 @@ export async function reinitMeasureLayersAndLabels() {
       (mc as any).updateMeasurements();
       console.log('✅ Mesures recalculées après reinitMeasureLayersAndLabels');
     } else {
-      td.fire('change');
+      // td.fire('change');
       console.log('✅ Mesures recalculées via TerraDraw change event');
     }
 

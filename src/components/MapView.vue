@@ -10,15 +10,11 @@ import {
   toggleGroundQualityLayer
 } from '@/helpers'
 import {
-  ensureMeasureControlAttached,
-  tryGetDrawnFeatures,
-  waitForMeasureDrawReady,
+  ensureMeasureControlAttached,restoreTerradrawFeatures,
   getMeasureControlInstance,
   detachMeasureControlIfAttached,
   reinitMeasureLayersAndLabels
 } from '@/helpers'
-import { MaplibreMeasureControl, FeatureCollection } from '@watergis/maplibre-gl-terradraw'
-import '@watergis/maplibre-gl-terradraw/dist/maplibre-gl-terradraw.css'
 import { maps } from "@/data";
 import { Menu, FilterBox } from "@/components";
 import type { UrbanLayer, Filters } from "@/types";
@@ -127,12 +123,12 @@ async function switchMap(id: string) {
       }
 
       // 4.4 attendre que Terradraw expose son API
-
+      await reinitMeasureLayersAndLabels();
       // 4.5 restaurer les traces (la fonction ci-dessous récupère l'instance à chaque tentative)
       const restored = await restoreTerradrawFeatures(savedDrawingFeatures);
       if (!restored) console.warn('Impossible de restaurer les features Terradraw');
       await new Promise(r => setTimeout(r, 400));
-      await reinitMeasureLayersAndLabels();
+
       // 4.6 finaliser l'ordre / styles
       setMeasureStyles()
       moveDrawLayersToTop()
@@ -140,54 +136,6 @@ async function switchMap(id: string) {
   })
 }
 
-
-/**
- * Restaurer les features de Terradraw — NE PAS UTILISER l'instance MC passée précédemment,
- * récupérer l'instance active via getMeasureControlInstance() à chaque tentative.
- */
-
-async function restoreTerradrawFeatures(features: FeatureCollection | null): Promise<boolean> {
-  if (!features || features.features?.length === 0) {
-    console.log('No features to restore.');
-    return true;
-  }
-
-  const mcAfter = getMeasureControlInstance();
-  if (!mcAfter) {
-    console.error('Measure control not found for restoration.');
-    return false;
-  }
-
-  const drawInstance = mcAfter.getTerraDrawInstance();
-  if (!drawInstance) {
-    console.error('TerraDraw instance not available for restoration.');
-    return false;
-  }
-
-  try {
-    if (typeof drawInstance.addFeatures === 'function') {
-      drawInstance.addFeatures(features);
-      console.log(`✅ Restauré ${features.length} tracés via addFeatures().`);
-
-      // 👇 Ajouter ceci pour recalculer les mesures et forcer la mise à jour visuelle
-      if (typeof (mcAfter as any).updateMeasurements === 'function') {
-        (mcAfter as any).updateMeasurements();
-        console.log('🔁 Mesures recalculées via updateMeasurements()');
-      } else {
-        // fallback : simuler un “change” sur TerraDraw
-        drawInstance.fire('change');
-      }
-
-      return true;
-    } else {
-      console.error('drawInstance does NOT have the addFeatures function.');
-      return false;
-    }
-  } catch (e) {
-    console.error('Error restoring features:', e);
-    return false;
-  }
-}
 
 /**
  * Affichage des couches dans le menu
