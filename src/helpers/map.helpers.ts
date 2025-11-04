@@ -44,6 +44,7 @@ export function initMap({
     console.log('Map loaded with style:', map)
     console.log('Map loaded with style:', batiLayerUrl)
     addBatiLayer(map, batiLayerUrl)
+    addGroundLineLayer(map, batiLayerUrl);
     onLoaded?.(map)
   })
 
@@ -374,7 +375,7 @@ export function addGroundLineLayer(map: Map, batiLayerUrl: string) {
       source: 'ground_grip_layer',
       'source-layer': 'ground_grip_layer',
       paint: {
-        'line-color': '#088',
+        'line-color': '#FFC107',
         'line-width': 2,
       },
     })
@@ -398,8 +399,9 @@ export function addGroundLineLayer(map: Map, batiLayerUrl: string) {
 }
 
 export function handleHoverEvent(map: Map) {
+  console.log('Binding hover events for batiments-fill layer',map);
+
   try {
-    map.off('mousemove', 'batiments-fill')
     map.off('mouseleave', 'batiments-fill')
   } catch {
     // ignore
@@ -453,6 +455,7 @@ export function handleHoverEvent(map: Map) {
 
   map.on('click', 'batiments-fill', (e: MouseEvent & { features?: any[] }) => {
     const feature = e.features?.[0]
+    console.log('Clicked feature:', feature);
     if (!feature) return
 
     const properties = feature.properties
@@ -488,16 +491,12 @@ export async function showUrbanLayers(map: Map, layer: UrbanLayer) {
 }
 
 export function toggleGroundQualityLayer(map: Map | null, show: boolean) {
-  console.log('map:', map)
   if (!map) return
   const layers = ['ground-grip-fill', 'ground-line']
   layers.forEach((layerId) => {
     if (map.getLayer(layerId)) {
-      console.log('ground-grip-fill:', layerId, 'to', show ? 'visible' : 'none')
-      console.log('ground-grip-fill', map.getLayer(layerId))
       map.setLayoutProperty(layerId, 'visibility', show ? 'visible' : 'none')
     }
-
   })
 }
 
@@ -505,10 +504,25 @@ export function toggleAllLayer(map: Map | null, show: boolean) {
   if (!map) return
   const layers = ['batiments-fill', 'batiments-line']
   layers.forEach((layerId) => {
-    //console.log('layerId:', layerId)
-    //console.log('Before setting layout property', map.getLayer(layerId))
     if (map.getLayer(layerId)) {
       map.setLayoutProperty(layerId, 'visibility', show ? 'visible' : 'none')
     }
   })
 }
+
+export function toggleFloodZoneColor(map: Map | null, highlightFloodZone: boolean) {
+  if (!map || !map.getLayer('batiments-fill')) return;
+
+  map.setPaintProperty('batiments-fill', 'fill-color', [
+    'case',
+    ['boolean', ['feature-state', 'hover'], false], '#FFC107', // hover color
+    highlightFloodZone
+      ? ['==', ['get', 'zone_inondable'], true]
+      : ['==', ['get', 'zone_inondable'], false],
+    '#FF0000', // highlight color
+    '#088',    // other features
+  ]);
+}
+
+
+

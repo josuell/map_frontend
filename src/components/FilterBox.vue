@@ -1,11 +1,13 @@
 <script setup>
 import { ref, watch } from "vue";
-import { isFilterOpen,isMenuOpen } from '@/stores';
+import { isFilterOpen, isMenuOpen } from '@/stores';
 import { FilterIcon, CloseIcon } from "@/assets/icons";
+
 
 const filters = ref({
     all: true,
     ground_quality: false,
+    floodZone: false,
 });
 
 const emit = defineEmits([
@@ -20,7 +22,7 @@ function toggleFilter() {
 
 watch(filters, (newFilters) => {
     emit("filter-change-all-layer", newFilters);
-    emit('filter-chage-ground-quality-layer', newFilters);
+    //emit('filter-chage-ground-quality-layer', newFilters);
 }, { deep: true });
 
 </script>
@@ -33,7 +35,8 @@ watch(filters, (newFilters) => {
             <CloseIcon v-else />
         </button>
 
-        <div v-show="isFilterOpen" class="card bg-[#F8F5E9] shadow-md absolute right-full mr-2 z-[50] whitespace-nowrap w-fit">
+        <div v-show="isFilterOpen"
+            class="card bg-[#F8F5E9] shadow-md absolute right-full mr-2 z-[50] whitespace-nowrap w-fit">
             <div class="card-body p-4 flex flex-col gap-3">
                 <h2 class="card-title text-base font-semibold mb-2 text-black text-center">
                     Filtres
@@ -45,13 +48,22 @@ watch(filters, (newFilters) => {
                 </div>
                 <div
                     class="form-control flex flex-row items-center justify-between border-b border-[#363a0F]/30 pb-1 gap-x-4">
-                    <span class="label-text text-black">Qualité du sol</span>
-                    <input type="checkbox" v-model="filters.ground_quality"
-                        class="toggle bg-[#363a0F] border-black ml-2" />
+                    <span class="label-text text-black">Zone inondable</span>
+                    <input type="checkbox" v-model="filters.floodZone" class="toggle bg-[#363a0F] border-black ml-2" />
+                </div>
+
+
+                <h2 class="card-title text-base font-semibold mb-2 text-black text-center">
+                    Qualité du sol
+                </h2>
+                <div
+                    class="form-control flex flex-row items-center justify-between border-b border-[#363a0F]/30 pb-1 gap-x-4">
+                    <span class="label-text text-black">Fort</span>
+                    <input type="checkbox" v-model="filters.all" class="toggle bg-[#363a0F] border-black ml-2" />
                 </div>
                 <div
                     class="form-control flex flex-row items-center justify-between border-b border-[#363a0F]/30 pb-1 gap-x-4">
-                    <span class="label-text text-black">Zone inondable</span>
+                    <span class="label-text text-black">Moyen</span>
                     <input type="checkbox" v-model="filters.ground_quality"
                         class="toggle bg-[#363a0F] border-black ml-2" />
                 </div>

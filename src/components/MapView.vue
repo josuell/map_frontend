@@ -7,7 +7,7 @@ import {
   setMeasureStyles,
   showUrbanLayers as showUrbanLayerHelper,
   moveDrawLayersToTop, addGroundLineLayer, toggleAllLayer,
-  toggleGroundQualityLayer
+  toggleGroundQualityLayer,toggleFloodZoneColor
 } from '@/helpers'
 import {
   ensureMeasureControlAttached,
@@ -211,12 +211,15 @@ onBeforeUnmount(() => {
 });
 
 function onFilterChangeGroundQuality(filters: Filters) {
-  console.log('Ground Quality Filter Changed:', filters);
+  console.log('Ground Quality Filter Changed 1:', filters);
   toggleGroundQualityLayer(map, filters.ground_quality)
 }
 
 function onFilterChange(filters: Filters) {
+  console.log('Ground Quality Filter Changed 2:', filters);
   toggleAllLayer(map, filters.all)
+  toggleGroundQualityLayer(map, filters.ground_quality)
+  toggleFloodZoneColor(map, filters.floodZone)
 }
 </script>
 
@@ -224,8 +227,7 @@ function onFilterChange(filters: Filters) {
   <div class="relative w-full h-full">
     <div class="absolute top-[30%] right-4 -translate-y-1/2 z-50 flex flex-col items-end space-y-2">
       <Menu @showUrbanLayers="showUrbanLayers" />
-      <FilterBox @filter-change-all-layer="onFilterChange"
-        @filter-chage-ground-quality-layer="onFilterChangeGroundQuality" />
+      <FilterBox @filter-change-all-layer="onFilterChange" />
     </div>
     <div ref="mapContainer" class="absolute inset-0 w-full h-full"></div>
     <div
