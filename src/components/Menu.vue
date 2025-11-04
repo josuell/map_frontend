@@ -14,14 +14,14 @@ function toggleMenu() {
 </script>
 
 <template>
-  <div class="z-50">
+  <div class="relative z-50 flex items-start">
     <button @click="toggleMenu"
       class="btn btn-square btn-ghost bg-[#3a3f0a] text-white hover:bg-[#6F5D16] transition-all shadow-md z-[60]">
       <HamburgerIcon v-if="!isMenuOpen" />
       <CloseIcon v-else />
     </button>
 
-    <div v-show="isMenuOpen" class="card w-auto bg-[#F8F5E9] shadow-md mt-2 absolute right-0 z-[50]">
+    <div v-show="isMenuOpen" class="card w-auto bg-[#F8F5E9] shadow-md absolute right-full mr-2 z-[50] whitespace-nowrap w-fit">
       <div class="card-body p-4 flex flex-col gap-3">
         <h2 class="card-title text-base font-semibold mb-2 text-black text-center">
           Couches Urbaines
