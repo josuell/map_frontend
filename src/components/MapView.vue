@@ -55,7 +55,6 @@ function onFilterChangeGroundQuality(filters: Filters) {
 }
 
 function onFilterChange(filters: Filters) {
-  console.log('All Layer Filter Changed:', filters);
   toggleAllLayer(map, filters.all)
 }
 </script>

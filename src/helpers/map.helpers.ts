@@ -30,8 +30,8 @@ export function initMap({
   })
 
   map.on('load', () => {
-    console.log('Map loaded with style:',map)
-    console.log('Map loaded with style:',batiLayerUrl)
+    console.log('Map loaded with style:', map)
+    console.log('Map loaded with style:', batiLayerUrl)
     addBatiLayer(map, batiLayerUrl)
     onLoaded?.(map)
   })
@@ -229,8 +229,8 @@ export function toggleGroundQualityLayer(map: Map | null, show: boolean) {
   const layers = ['ground-grip-fill', 'ground-line']
   layers.forEach((layerId) => {
     if (map.getLayer(layerId)) {
-      console.log('Toggling layer:', layerId, 'to', show ? 'visible' : 'none')
-      console.log('Before setting layout property', map.getLayer(layerId))
+      console.log('ground-grip-fill:', layerId, 'to', show ? 'visible' : 'none')
+      console.log('ground-grip-fill', map.getLayer(layerId))
       map.setLayoutProperty(layerId, 'visibility', show ? 'visible' : 'none')
     }
   })
@@ -240,8 +240,8 @@ export function toggleAllLayer(map: Map | null, show: boolean) {
   if (!map) return
   const layers = ['batiments-fill', 'batiments-line']
   layers.forEach((layerId) => {
-        console.log('layerId:', layerId)
-    console.log('Before setting layout property', map.getLayer(layerId))
+    //console.log('layerId:', layerId)
+    //console.log('Before setting layout property', map.getLayer(layerId))
     if (map.getLayer(layerId)) {
       map.setLayoutProperty(layerId, 'visibility', show ? 'visible' : 'none')
     }
