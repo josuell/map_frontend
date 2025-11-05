@@ -1,7 +1,11 @@
-<script setup>
+<script setup lang="ts">
 import { ref, watch } from "vue";
 
-const filters = ref({
+interface Filter {
+  all: boolean;
+  ground_quality: boolean,
+}
+const filters = ref<Filter>({
   all: true,
   ground_quality: false,
 });

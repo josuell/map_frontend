@@ -1,14 +1,7 @@
 <script setup lang="ts">
 import { ref, watch , toRaw, type Ref }  from "vue";
 import type { UrbanLayer, LayersRecord } from "@/types/maps";
-import {layers} from '@/stores'; // ⚠️ Retirer isMenuOpen de l'import : import {layers, isMenuOpen} from '@/stores';
-
-// ⚠️ Retirer la fonction toggleMenu()
-/*
-function toggleMenu(){
-  isMenuOpen.value = !isMenuOpen.value;
-}
-*/
+import {layers} from '@/stores';
 
 const emitMenu = defineEmits<{
   (e: "showUrbanLayers", payload: UrbanLayer | LayersRecord): void

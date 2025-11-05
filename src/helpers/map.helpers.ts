@@ -1,5 +1,5 @@
 import maplibregl, { Map } from "maplibre-gl";
-import { MaplibreMeasureControl } from '@watergis/maplibre-gl-terradraw';
+import { MaplibreMeasureControl } from '@watergis/maplibre-gl-terradraw'
 import '@watergis/maplibre-gl-terradraw/dist/maplibre-gl-terradraw.css';
 
 import {onBeforeUnmount, ref, Ref} from 'vue'
@@ -44,7 +44,7 @@ export function initMap({
   setMapInstance(map);
   ensureMeasureControlAttached();
 
-  // ATTACH after style load: create control once per style load
+  // Attach after style load: create control once per style load
   map.on('load', () => {
     addBatiLayer(map, batiLayerUrl)
     onLoaded?.(map)
@@ -59,28 +59,27 @@ export function setMapInstance(map: Map) {
 }
 
 /**
- * Attache la même instance à la map courante sans la recréer.
+ * Attach the same measure control instance to the current map without recreating it.
  */
-export function ensureMeasureControlAttached(options: any = {}) {
+export function ensureMeasureControlAttached() {
   if (!mapInstance) {
-    console.warn('[map.helpers] ensureMeasureControlAttached: no mapInstance');
     return null;
   }
   measureControlInstance = new MaplibreMeasureControl({
     modes: ["linestring", "polygon", "delete"],
     open: true,
-    ...options,
-  } as any);
+  } );
   mapInstance.addControl(measureControlInstance, "top-right");
 
   return measureControlInstance;
 }
 
 /**
- * Fonction qui permets de toujours placer des mesures au plus haut des couches
- * */
+ * Ensure measure layers are always placed above other layers
+ */
 export function moveDrawLayersToTop() {
-  if(mapInstance===null)return;
+  if( mapInstance===null )return;
+
   mapInstance?.getStyle().layers.forEach((layer) => {
     if (layer.id.includes("gl-draw") || layer.id.includes("td-measure")) {
       mapInstance?.moveLayer(layer.id);
@@ -89,19 +88,16 @@ export function moveDrawLayersToTop() {
 }
 
 /**
-
- * fonction qui change le style des formes dans maplibre
-
- * */
-
+ * Function that sets the styling for draw/measure shapes in MapLibre
+ */
 export function setMeasureStyles() {
 
   const layerIDs = [
     'td-measure-linestring',
     'td-measure-polygon',
     'td-measure-polygon-outline',
-    'td-measure-line-label',    // Label Ligne
-    'td-measure-polygon-label', // Label Polygone (Surface)
+    'td-measure-line-label',    // Line label
+    'td-measure-polygon-label', // Polygon label (Area)
   ];
 
   let allLayersExist = true;
@@ -113,18 +109,18 @@ export function setMeasureStyles() {
         mapInstance?.setPaintProperty(id, 'line-color', BLUE_COLOR);
         mapInstance?.setPaintProperty(id, 'line-width', 3);
       }
-      //remplissage du polgon
+      // polygon fill
       else if (id.includes('polygon') && !id.includes('label')) {
         mapInstance?.setPaintProperty(id, 'fill-color', BLUE_COLOR);
         mapInstance?.setPaintProperty(id, 'fill-opacity', 0.15);
       }
-      // Ciblage du label de ligne (Distance)
+      // Target the line label (Distance)
       else if (id === 'td-measure-line-label') {
         mapInstance?.setPaintProperty(id, 'text-color', BLUE_COLOR);
         mapInstance?.setPaintProperty(id, 'text-halo-color', '#ffffff');
         mapInstance?.setPaintProperty(id, 'text-halo-width', 1.5);
       }
-      //  Ciblage du label de polygone (Surface)
+      // Target the polygon label (Area)
       else if (id === 'td-measure-polygon-label') {
         mapInstance?.setPaintProperty(id, 'text-color', BLUE_COLOR);
         mapInstance?.setPaintProperty(id, 'text-halo-color', '#ffffff');
@@ -135,7 +131,7 @@ export function setMeasureStyles() {
     }
   });
 
-  // Utilise allLayersExist pour attendre que TOUTES les couches soient prêtes
+  // Use allLayersExist to wait until ALL layers are ready
   if (!allLayersExist) {
     setTimeout(setMeasureStyles, 200);
   }
