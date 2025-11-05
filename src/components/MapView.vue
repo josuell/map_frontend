@@ -46,7 +46,7 @@ onMounted(() => {
   setTimeout(() => map?.resize(), 200)
 })
 
-async function switchMap(id: string) {
+async function switchMap(id: string): Promise<void> {
   if (!map) return
   const newStyle = maps.find((s) => s.id === id)
   if (!newStyle) return
