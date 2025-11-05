@@ -1,7 +1,8 @@
 import maplibregl, { Map } from 'maplibre-gl'
 import { ref, Ref } from 'vue'
 import type { InitMapOptions, UrbanLayer } from '@/types'
-import { floodZone, isDrawerOpen, soilQuality } from '@/stores'
+import { floodZone, isDrawerOpen, soilQuality, chuttableStatus, currentParcelleId } from '@/stores'
+import { fetchChuttableStatus } from '@/api/map.api'
 
 let hoveredFeatureId: Ref<string | number | null> | null = ref<null>
 let mapInstance: Map | null = null
@@ -188,7 +189,7 @@ export function handleHoverEvent(map: Map) {
     map.getCanvas().style.cursor = ''
   })
 
-  map.on('click', 'batiments-fill', (e: MouseEvent & { features?: any[] }) => {
+  map.on('click', 'batiments-fill', async (e: MouseEvent & { features?: any[] }) => {
     const feature = e.features?.[0]
     if (!feature) return
 
@@ -196,6 +197,50 @@ export function handleHoverEvent(map: Map) {
     isDrawerOpen.value = true // reactive drawer toggle
     soilQuality.value = properties['argiles_alea'] ?? 'Inconnu'
     floodZone.value = properties['zone_inondable'] ? 'Oui' : 'Non'
+
+    // Get parcelle ID from feature properties
+    const parcelleId = feature.id ?? properties?.id ?? properties?.fid ?? properties?.pk
+
+    if (parcelleId) {
+      currentParcelleId.value = parcelleId
+
+      // Reset status and set loading
+      chuttableStatus.value = {
+        treated: false,
+        data: null,
+        loading: true,
+        error: null
+      }
+
+      try {
+        const chuttableData = await fetchChuttableStatus(parcelleId)
+
+        if (chuttableData) {
+          // Parcelle has been treated
+          chuttableStatus.value = {
+            treated: true,
+            data: chuttableData,
+            loading: false,
+            error: null
+          }
+        } else {
+          // Parcelle not found - hasn't been treated
+          chuttableStatus.value = {
+            treated: false,
+            data: null,
+            loading: false,
+            error: null
+          }
+        }
+      } catch (error) {
+        chuttableStatus.value = {
+          treated: false,
+          data: null,
+          loading: false,
+          error: error instanceof Error ? error.message : 'Erreur lors de la récupération du statut'
+        }
+      }
+    }
   })
 }
 
