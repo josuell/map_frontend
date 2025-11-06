@@ -2,7 +2,7 @@ import { defineStore } from "pinia";
 import type { LayersRecord, UrbanLayer } from "@/types/maps";
 import {type Ref, ref,reactive} from "vue";
 export const  layers: Ref<LayersRecord>= reactive({
-  pinel_abc: {
+ /* pinel_abc: {
     name: "PLUi",
     visible: false,
     layerName: "pinelLayer",
@@ -28,7 +28,7 @@ export const  layers: Ref<LayersRecord>= reactive({
     paint: {
       "raster-opacity": 0.7,
     },
-  },
+  },*/
   plu: {
     name: "PLU",
     visible: false,

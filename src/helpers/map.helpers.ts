@@ -10,7 +10,6 @@ let hoveredFeatureId: Ref<string | number | null> | null = ref<null>
 let mapInstance: Map | null = null
 
 let measureControlInstance: MaplibreMeasureControl | null = null;
-let measureAttachedMap: Map | null = null;
 
 export function initMap({
                           container,
@@ -42,12 +41,13 @@ export function initMap({
   });
 
   setMapInstance(map);
-  ensureMeasureControlAttached();
+setMeasureStyles();
 
   // Attach after style load: create control once per style load
   map.on('load', () => {
     addBatiLayer(map, batiLayerUrl)
     addGroundLineLayer(map, batiLayerUrl);
+    ensureMeasureControlAttached();
     onLoaded?.(map)
   })
 
@@ -73,19 +73,6 @@ export function ensureMeasureControlAttached() {
   mapInstance.addControl(measureControlInstance, "top-right");
 
   return measureControlInstance;
-}
-
-/**
- * Ensure measure layers are always placed above other layers
- */
-export function moveDrawLayersToTop() {
-  if( mapInstance===null )return;
-
-  mapInstance?.getStyle().layers.forEach((layer) => {
-    if (layer.id.includes("gl-draw") || layer.id.includes("td-measure")) {
-      mapInstance?.moveLayer(layer.id);
-    }
-  });
 }
 
 /**
@@ -187,8 +174,49 @@ export function addBatiLayer(map: Map, batiLayerUrl: string) {
     })
   }
 
+  map.moveLayer('batiments-fill');
   // Rebind hover safely
   handleHoverEvent(map)
+}
+
+/**
+ * Reorganizes the layer order on the map according to the defined hierarchy.
+ * 1. Terradraw / Measurement at the top
+ * 2. Buildings next
+ * 3. Other layers below
+ */
+export function enforceLayerOrder(map: Map) {
+  if (!map) return;
+
+  const layers = map.getStyle().layers;
+  if (!layers) return;
+  const terradrawLayers = layers
+    .filter(l => l.id.includes('gl-draw') || l.id.includes('td-measure'))
+    .map(l => l.id);
+  const batiLayers = ['batiments-fill', 'batiments-line'];
+  const otherLayers = layers
+    .filter(l =>
+      !terradrawLayers.includes(l.id) &&
+      !batiLayers.includes(l.id)
+    )
+    .map(l => l.id);
+  try {
+    otherLayers.forEach(id => {
+      map.moveLayer(id, batiLayers[0]); // les mettre sous les bâtiments
+    });
+    batiLayers.forEach(id => {
+      if (map.getLayer(id)) {
+        map.moveLayer(id);
+      }
+    });
+    terradrawLayers.forEach(id => {
+      if (map.getLayer(id)) {
+        map.moveLayer(id);
+      }
+    });
+  } catch (err) {
+    //ignore
+  }
 }
 
 export function addGroundLineLayer(map: Map, batiLayerUrl: string) {
@@ -312,7 +340,7 @@ export async function showUrbanLayers(map: Map, layer: UrbanLayer) {
         layout: { visibility: 'visible' },
         paint: layer.paint as any,
       });
-      moveDrawLayersToTop();
+
     } else {
       map.setLayoutProperty(layer.layerName, 'visibility', 'visible')
       map.moveLayer(layer.layerName)
@@ -322,6 +350,7 @@ export async function showUrbanLayers(map: Map, layer: UrbanLayer) {
       map.setLayoutProperty(layer.layerName, 'visibility', 'none')
     }
   }
+  enforceLayerOrder(map);
 }
 
 export function toggleGroundQualityLayer(map: Map | null, show: boolean) {
