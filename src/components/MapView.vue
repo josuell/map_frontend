@@ -107,7 +107,6 @@ async function switchMap(id: string): Promise<void> {
  * Toggle or register an urban layer (typed).
  */
 function showUrbanLayers(layer: UrbanLayer): void {
-  if (!map) return
   const existing: UrbanLayer | undefined = activeUrbanLayers.value.find((l: UrbanLayer) => l.layerName === layer.layerName)
   if (existing) {
     existing.visible = layer.visible
