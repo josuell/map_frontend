@@ -97,5 +97,4 @@ const ignOrtho : Basemap = {
   },
 };
 
-
 export const maps = [osm, ignPlan, ignOrtho];

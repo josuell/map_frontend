@@ -5,13 +5,8 @@ export {
   setMeasureStyles,
   moveDrawLayersToTop,
   ensureMeasureControlAttached,
-  tryGetDrawnFeatures,
   addGroundLineLayer,
   toggleAllLayer,
   toggleGroundQualityLayer,
-  waitForMeasureDrawReady,
-  getMeasureControlInstance,
-  detachMeasureControlIfAttached,
-  reinitMeasureLayersAndLabels,
   toggleFloodZoneColor,
 } from './map.helpers'

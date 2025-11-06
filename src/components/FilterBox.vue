@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ref, watch } from "vue";
 import { isFilterOpen, isMenuOpen } from '@/stores';
 import { FilterIcon, CloseIcon } from "@/assets/icons";
@@ -26,7 +26,6 @@ watch(filters, (newFilters) => {
 }, { deep: true });
 
 </script>
-
 <template>
     <div class="relative z-50 flex items-start">
         <button @click="toggleFilter"
