@@ -305,11 +305,6 @@ const markNonChuttable = async () => {
                   
                 </div>
               </div>
-
-              <!-- Default empty state -->
-              <div v-else class="p-2 space-y-2">
-                <p class="text-sm text-gray-600">Sélectionnez une parcelle pour voir son statut.</p>
-              </div>
             </div>
           </details>
         </li>
