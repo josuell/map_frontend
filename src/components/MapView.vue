@@ -6,7 +6,7 @@ import {
   addBatiLayer,
   setMeasureStyles,
   showUrbanLayers as showUrbanLayerHelper,
-  moveDrawLayersToTop, addGroundLineLayer, toggleAllLayer,
+   addGroundLineLayer, toggleAllLayer,enforceLayerOrder,
   toggleGroundQualityLayer, toggleFloodZoneColor
 
 } from '@/helpers'
@@ -21,8 +21,6 @@ const mapContainer: Ref<HTMLElement | null> = ref<HTMLElement | null>(null)
 const currentStyle: Ref<string> = ref<string>('osm')
 let map: Map | null = null
 const activeUrbanLayers: Ref<UrbanLayer[]> = ref<UrbanLayer[]>([])
-const showFilter: Ref<boolean> = ref<boolean>(false)
-const showMenu: Ref<boolean> = ref<boolean>(false)
 // Building layer URL
 const batiLayer: string = String(import.meta.env.VITE_API_URL) + String(import.meta.env.VITE_BATI_LAYER_URL)
 
@@ -77,8 +75,6 @@ async function switchMap(id: string): Promise<void> {
     }
   }
 
-  moveDrawLayersToTop()
-
   map.once('idle', async (): Promise<void> => {
     try {
       await addBatiLayer(map as Map, batiLayer)
@@ -98,7 +94,7 @@ async function switchMap(id: string): Promise<void> {
       }
     })
 
-    moveDrawLayersToTop()
+    enforceLayerOrder(map as Map);
   })
 }
 

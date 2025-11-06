@@ -3,10 +3,10 @@ export {
   showUrbanLayers,
   addBatiLayer,
   setMeasureStyles,
-  moveDrawLayersToTop,
   ensureMeasureControlAttached,
   addGroundLineLayer,
   toggleAllLayer,
   toggleGroundQualityLayer,
   toggleFloodZoneColor,
+  enforceLayerOrder
 } from './map.helpers'
