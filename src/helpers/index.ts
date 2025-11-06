@@ -1,5 +1,12 @@
-export { initMap,showUrbanLayers,addBatiLayer,setMeasureStyles,
-    moveDrawLayersToTop,ensureMeasureControlAttached,
-    addGroundLineLayer,
+export {
+  initMap,
+  showUrbanLayers,
+  addBatiLayer,
+  setMeasureStyles,
+  moveDrawLayersToTop,
+  ensureMeasureControlAttached,
+  addGroundLineLayer,
   toggleAllLayer,
-  toggleGroundQualityLayer } from './map.helpers';
+  toggleGroundQualityLayer,
+  toggleFloodZoneColor,
+} from './map.helpers'

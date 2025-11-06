@@ -115,7 +115,10 @@ export const  layers: Ref<LayersRecord>= reactive({
 
   },
 });
+
 export  const isMenuOpen: Ref<boolean> = ref(false);
+export  const isFilterOpen: Ref<boolean> = ref(false);
+
 defineStore("layers", () => {
 
   function setLayers(newLayers: LayersRecord) {
