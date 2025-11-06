@@ -8,8 +8,6 @@ import type { Filters } from "@/types";
 const filters  = ref<Filters>({
     ground_quality: false,
     floodZone: false,
-  lycée: false,
-
 });
 
 const emit = defineEmits([
