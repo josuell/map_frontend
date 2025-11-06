@@ -121,13 +121,11 @@ onBeforeUnmount((): void => {
   map = null
 })
 
-function onFilterChangeGroundQuality(filters: Filters) {
-  console.log('Ground Quality Filter Changed 1:', filters);
+function onFilterChangeGroundQuality(filters: Filters): void {
   toggleGroundQualityLayer(map, filters.ground_quality)
 }
 
-function onFilterChange(filters: Filters) {
-  console.log('Ground Quality Filter Changed 2:', filters);
+function onFilterChange(filters: Filters): void {
   toggleAllLayer(map, filters.all)
   toggleGroundQualityLayer(map, filters.ground_quality)
   toggleFloodZoneColor(map, filters.floodZone)

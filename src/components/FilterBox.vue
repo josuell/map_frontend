@@ -2,9 +2,10 @@
 import { ref, watch } from "vue";
 import { isFilterOpen, isMenuOpen } from '@/stores';
 import { FilterIcon, CloseIcon } from "@/assets/icons";
+import type { Filters } from "@/types";
 
 
-const filters = ref({
+const filters  = ref<Filters>({
     all: true,
     ground_quality: false,
     floodZone: false,
