@@ -17,19 +17,39 @@ const formData = ref({
 
 const confirmTraite = async () => {
   try {
-    const response = await fetch('http://localhost:8000/chuttable-crud/chuttables/', {
-      method: 'POST',
+    // Vérifier si le bâtiment est déjà traité
+    const isAlreadyTreated = chuttableStatus.value.data && !chuttableStatus.value.data.notTreated
+    const chuttableId = chuttableStatus.value.data?.id
+
+    // Choisir la méthode et l'URL en fonction du statut
+    const method = isAlreadyTreated ? 'PUT' : 'POST'
+    const url = isAlreadyTreated
+      ? `http://localhost:8000/chuttable-crud/chuttables/${chuttableId}/`
+      : 'http://localhost:8000/chuttable-crud/chuttables/'
+
+    const body = isAlreadyTreated
+      ? {
+          chuttable: formData.value.chuttable,
+          sdp_brut: formData.value.sdp_brut,
+          sdp_minus_25: formData.value.sdp_minus_25,
+          shab: formData.value.shab,
+          stationnement: formData.value.stationnement,
+        }
+      : {
+          id: currentParcelleId.value,
+          chuttable: formData.value.chuttable,
+          sdp_brut: formData.value.sdp_brut,
+          sdp_minus_25: formData.value.sdp_minus_25,
+          shab: formData.value.shab,
+          stationnement: formData.value.stationnement,
+        }
+
+    const response = await fetch(url, {
+      method: method,
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        id: currentParcelleId.value,
-        chuttable: formData.value.chuttable,
-        sdp_brut: formData.value.sdp_brut,
-        sdp_minus_25: formData.value.sdp_minus_25,
-        shab: formData.value.shab,
-        stationnement: formData.value.stationnement,
-      }),
+      body: JSON.stringify(body),
     })
 
     if (response.ok) {
@@ -120,6 +140,10 @@ const markNonChuttable = async () => {
     }
   } catch (error) {
     console.error('Erreur réseau:', error)
+  }
+  finally{
+    traiteModal.value?.close()
+    
   }
 }
 </script>
@@ -415,8 +439,8 @@ const markNonChuttable = async () => {
 
           <!-- Ligne de séparation visuelle -->
           <div class="w-full h-[1px] bg-neutral-300 my-2"></div>
-          <button class="btn btn-sm" @click="confirmTraite">Enregistrer</button>
-          <button class="btn btn-sm" @click="closeTraiteModal">Fermer</button>
+          <button class="btn btn-sm" @click="confirmTraite">Rendre chuttable & Enregistrer</button>
+          <button class="btn btn-sm bg-[#bca646]/80" @click="closeTraiteModal">Fermer</button>
         </div>
       </div>
     </dialog>
