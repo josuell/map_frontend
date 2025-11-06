@@ -1,1 +1,5 @@
-export { initMap,showUrbanLayers } from './map.helpers';
+export { initMap,showUrbanLayers,addBatiLayer,setMeasureStyles,
+    moveDrawLayersToTop,ensureMeasureControlAttached,
+    addGroundLineLayer,
+  toggleAllLayer,
+  toggleGroundQualityLayer } from './map.helpers';
