@@ -6,10 +6,51 @@ import { isDrawerOpen, soilQuality, floodZone, chuttableStatus, currentParcelleI
 
 const traiteModal = ref(null)
 
-const confirmTraite = () => {
-  // 🔧 Logique quand on confirme le "Traité"
-  console.log('Élément marqué comme traité')
-  // Le modal se fermera automatiquement avec method="dialog"
+// Variables réactives pour le formulaire
+const formData = ref({
+  chuttable: false,
+  sdp_brut: ['', ''],
+  sdp_minus_25: ['', ''],
+  shab: ['', ''],
+  stationnement: ['', ''],
+})
+
+const confirmTraite = async () => {
+  try {
+    const response = await fetch('http://localhost:8000/chuttable-crud/chuttables/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        id: currentParcelleId.value,
+        chuttable: formData.value.chuttable,
+        sdp_brut: formData.value.sdp_brut,
+        sdp_minus_25: formData.value.sdp_minus_25,
+        shab: formData.value.shab,
+        stationnement: formData.value.stationnement,
+      }),
+    })
+
+    if (response.ok) {
+      const result = await response.json()
+      console.log('Données enregistrées avec succès:', result)
+      // Mettre à jour le statut chuttable
+      chuttableStatus.value = {
+        treated: true,
+        data: result,
+        loading: false,
+        error: null,
+      }
+      traiteModal.value?.close()
+    } else {
+      console.error("Erreur lors de l'enregistrement:", response.statusText)
+    }
+  } catch (error) {
+    console.error('Erreur réseau:', error)
+  } finally {
+    traiteModal.value?.close()
+  }
 }
 
 const showModal = () => {
@@ -17,22 +58,69 @@ const showModal = () => {
   traiteModal.value?.showModal()
 }
 
-const closeModal = () => {
-  traiteModal.value?.close()
-}
-
 const closeTraiteModal = () => {
   traiteModal.value?.close()
 }
 
 const markChuttable = () => {
+  formData.value.chuttable = true
   console.log('Site marqué comme chuttable')
-  traiteModal.value?.close()
 }
 
-const markNonChuttable = () => {
-  console.log('Site marqué comme non chuttable')
-  traiteModal.value?.close()
+const markNonChuttable = async () => {
+  try {
+    // Vérifier si le bâtiment est déjà traité
+    const isAlreadyTreated = chuttableStatus.value.data && !chuttableStatus.value.data.notTreated
+    const chuttableId = chuttableStatus.value.data?.id
+
+    // Choisir la méthode et l'URL en fonction du statut
+    const method = isAlreadyTreated ? 'PUT' : 'POST'
+    const url = isAlreadyTreated
+      ? `http://localhost:8000/chuttable-crud/chuttables/${chuttableId}/`
+      : 'http://localhost:8000/chuttable-crud/chuttables/'
+
+    const body = isAlreadyTreated
+      ? {
+          chuttable: false,
+          sdp_brut: chuttableStatus.value.data.sdp_brut || formData.value.sdp_brut,
+          sdp_minus_25: chuttableStatus.value.data.sdp_minus_25 || formData.value.sdp_minus_25,
+          shab: chuttableStatus.value.data.shab || formData.value.shab,
+          stationnement: chuttableStatus.value.data.stationnement || formData.value.stationnement,
+        }
+      : {
+          id: currentParcelleId.value,
+          chuttable: false,
+          sdp_brut: formData.value.sdp_brut,
+          sdp_minus_25: formData.value.sdp_minus_25,
+          shab: formData.value.shab,
+          stationnement: formData.value.stationnement,
+        }
+
+    const response = await fetch(url, {
+      method: method,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    })
+
+    if (response.ok) {
+      const result = await response.json()
+      console.log('Bâtiment marqué comme non chuttable:', result)
+      // Mettre à jour le statut chuttable
+      chuttableStatus.value = {
+        treated: true,
+        data: result,
+        loading: false,
+        error: null,
+      }
+      traiteModal.value?.close()
+    } else {
+      console.error("Erreur lors de la mise à jour:", response)
+    }
+  } catch (error) {
+    console.error('Erreur réseau:', error)
+  }
 }
 </script>
 
@@ -124,62 +212,103 @@ const markNonChuttable = () => {
         <li>
           <details>
             <summary class="flex items-center justify-between bg-[#e3d7a7]">
-              <span class="flex items-center gap-2">
-                <span>CHUTTABLE</span>
-              </span>
+              <span class="flex items-center gap-2"> CHUTTABLE </span>
               <ChevronDown class="w-4 h-4" />
             </summary>
             <div class="ml-6 mt-2">
               <!-- Loading state -->
-              <div v-if="chuttableStatus.loading" class="flex items-center gap-2 p-2">
-                <span class="loading loading-spinner loading-sm"></span>
-                <span class="text-sm">Vérification en cours...</span>
+
+              <!-- Not treated status (notTreated: true) -->
+              <div v-if="chuttableStatus.data?.notTreated" class="p-2 space-y-2">
+                <div class="badge badge-warning gap-2">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    class="inline-block w-4 h-4 stroke-current"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                    ></path>
+                  </svg>
+                  Pas encore définie
+                </div>
+                <p class="text-sm text-gray-600">Ce bâtiment n'a pas encore été traité</p>
+                <div class="flex gap-2 w-full">
+                  <span
+                    class="btn btn-xs flex-1 bg-neutral-300 text-black hover:bg-neutral-400 whitespace-nowrap"
+                    @click="
+                      {
+                        markChuttable();
+                        showModal()
+                      }
+                    "
+                  >
+                    Rendre Chuttable
+                  </span>
+                  <span
+                    class="btn btn-xs flex-1 bg-neutral-300 text-black hover:bg-neutral-400 whitespace-nowrap"
+                    @click="markNonChuttable"
+                  >
+                    Rendre Non Chuttable
+                  </span>
+                </div>
               </div>
 
-              <!-- Error state -->
-              <div v-else-if="chuttableStatus.error" class="alert alert-error p-2 text-sm">
-                <span>{{ chuttableStatus.error }}</span>
-              </div>
-
-              <!-- Treated status -->
-              <div v-else-if="chuttableStatus.treated" class="p-2">
+              <!-- Treated status (notTreated: false or undefined) -->
+              <div v-if="chuttableStatus.data && !chuttableStatus.data.notTreated" class="p-2">
                 <div class="badge badge-success gap-2 mb-2">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-4 h-4 stroke-current">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    class="inline-block w-4 h-4 stroke-current"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                    ></path>
                   </svg>
                   Traité
                 </div>
-                <div class="text-sm space-y-1">
-                  <p v-if="chuttableStatus.data?.is_chuttable !== undefined">
-                    <strong>Chuttable:</strong> {{ chuttableStatus.data.is_chuttable ? 'Oui' : 'Non' }}
-                  </p>
-                  <p v-if="chuttableStatus.data?.created_at">
-                    <strong>Date:</strong> {{ new Date(chuttableStatus.data.created_at).toLocaleDateString('fr-FR') }}
-                  </p>
-                </div>
-                <button
-                  class="btn btn-sm bg-neutral-300 text-black hover:bg-neutral-400 mt-2"
-                  @click="showModal"
+                <span
+                  class="flex flex-col green-50"
+                  v-if="chuttableStatus.data?.chuttable"
                 >
-                  Voir détails
-                </button>
+                  <strong>Batiment Chuttable</strong>
+                </span>
+                <span
+                  class="flex flex-col green-50"
+                  v-else="chuttableStatus.data?.chuttable"
+                >
+                  <strong>Batiment Non Chuttable</strong>
+                </span>
+                <div class="flex gap-2 w-full">
+                  <button
+                    class="btn btn-sm bg-neutral-300 text-black hover:bg-neutral-400 mt-2"
+                    @click="showModal"
+                  >
+                    Voir détails
+                  </button>
+                  <button
+                    v-if="chuttableStatus.data.chuttable"
+                    class="btn btn-sm bg-neutral-300 text-black hover:bg-neutral-400 mt-2"
+                    @click="markNonChuttable"
+                  >
+                    Rendre non Chuttable
+                  </button>
+                  
+                </div>
               </div>
 
-              <!-- Not treated status -->
+              <!-- Default empty state -->
               <div v-else class="p-2 space-y-2">
-                <div class="badge badge-warning gap-2">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-4 h-4 stroke-current">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
-                  </svg>
-                  Non traité
-                </div>
-                <p class="text-sm text-gray-600">Cette parcelle n'a pas encore été évaluée.</p>
-                <button
-                  class="btn btn-sm bg-neutral-300 text-black hover:bg-neutral-400"
-                  @click="showModal"
-                >
-                  Évaluer
-                </button>
+                <p class="text-sm text-gray-600">Sélectionnez une parcelle pour voir son statut.</p>
               </div>
             </div>
           </details>
@@ -206,15 +335,17 @@ const markNonChuttable = () => {
                 <td class="py-2 px-4 font-semibold">SDP BRUT</td>
                 <td class="py-2 px-4">
                   <input
+                    v-model="formData.sdp_brut[0]"
                     type="text"
-                    placeholder="4260m² de commerce"
+                    placeholder="-"
                     class="input input-bordered w-full max-w-xs bg-white"
                   />
                 </td>
                 <td class="py-2 px-4">
                   <input
+                    v-model="formData.sdp_brut[1]"
                     type="text"
-                    placeholder="5600m² supplémentaires"
+                    placeholder="-"
                     class="input input-bordered w-full max-w-xs bg-white"
                   />
                 </td>
@@ -224,6 +355,7 @@ const markNonChuttable = () => {
                 <td class="py-2 px-4 font-semibold">SDP (-25%)</td>
                 <td class="py-2 px-4">
                   <input
+                    v-model="formData.sdp_minus_25[0]"
                     type="text"
                     placeholder="—"
                     class="input input-bordered w-full max-w-xs bg-white"
@@ -231,8 +363,9 @@ const markNonChuttable = () => {
                 </td>
                 <td class="py-2 px-4">
                   <input
+                    v-model="formData.sdp_minus_25[1]"
                     type="text"
-                    placeholder="4200m² supplémentaires"
+                    placeholder="-"
                     class="input input-bordered w-full max-w-xs bg-white"
                   />
                 </td>
@@ -242,6 +375,7 @@ const markNonChuttable = () => {
                 <td class="py-2 px-4 font-semibold">SHAB</td>
                 <td class="py-2 px-4">
                   <input
+                    v-model="formData.shab[0]"
                     type="text"
                     placeholder="—"
                     class="input input-bordered w-full max-w-xs bg-white"
@@ -249,8 +383,9 @@ const markNonChuttable = () => {
                 </td>
                 <td class="py-2 px-4">
                   <input
+                    v-model="formData.shab[1]"
                     type="text"
-                    placeholder="3900m² supplémentaires"
+                    placeholder="-"
                     class="input input-bordered w-full max-w-xs bg-white"
                   />
                 </td>
@@ -260,15 +395,17 @@ const markNonChuttable = () => {
                 <td class="py-2 px-4 font-semibold">Stationnement</td>
                 <td class="py-2 px-4">
                   <input
+                    v-model="formData.stationnement[0]"
                     type="text"
-                    placeholder="249 places existantes"
+                    placeholder="-"
                     class="input input-bordered w-full max-w-xs bg-white"
                   />
                 </td>
                 <td class="py-2 px-4">
                   <input
+                    v-model="formData.stationnement[1]"
                     type="text"
-                    placeholder="Environ 210 places nécessaires..."
+                    placeholder="-"
                     class="input input-bordered w-full max-w-xs bg-white"
                   />
                 </td>
@@ -280,26 +417,11 @@ const markNonChuttable = () => {
         <!-- Actions -->
         <div class="modal-action flex flex-wrap justify-end gap-2 mt-4">
           <!-- Actions principales -->
-          <button class="btn btn-sm" @click="confirmTraite">Enregistrer</button>
-          <button class="btn btn-sm btn-outline" @click="closeTraiteModal">Fermer</button>
 
           <!-- Ligne de séparation visuelle -->
           <div class="w-full h-[1px] bg-neutral-300 my-2"></div>
-
-          <!-- Nouveaux boutons -->
-          <button
-            class="btn btn-sm bg-[#bca646] text-white hover:bg-[#a8923f]"
-            @click="markChuttable"
-          >
-            Ce site est chuttable
-          </button>
-
-          <button
-            class="btn btn-sm bg-[#7b6f2e] text-white hover:bg-[#6a5e27]"
-            @click="markNonChuttable"
-          >
-            Déclaré non chuttable
-          </button>
+          <button class="btn btn-sm" @click="confirmTraite">Enregistrer</button>
+          <button class="btn btn-sm" @click="closeTraiteModal">Fermer</button>
         </div>
       </div>
     </dialog>
