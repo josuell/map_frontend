@@ -2,13 +2,14 @@
 import { ref, watch, toRaw, type Ref } from "vue";
 import type { UrbanLayer, LayersRecord } from "@/types/maps";
 import { HamburgerIcon, CloseIcon } from "@/assets/icons";
-import { layers, isMenuOpen, isFilterOpen } from '@/stores';
+import { layers, isMenuOpen, isFilterOpen,isDrawerOpen } from '@/stores';
 
 const emitMenu = defineEmits<{ (e: "showUrbanLayers", payload: UrbanLayer | LayersRecord): void }>();
 
 function toggleMenu() {
   isMenuOpen.value = !isMenuOpen.value;
   isFilterOpen.value = false;
+  isDrawerOpen.value = false;
 }
 
 </script>

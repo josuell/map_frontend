@@ -1,35 +1,41 @@
-import maplibregl, { Map } from "maplibre-gl";
+import maplibregl, { Map } from 'maplibre-gl'
 import { MaplibreMeasureControl } from '@watergis/maplibre-gl-terradraw'
-import '@watergis/maplibre-gl-terradraw/dist/maplibre-gl-terradraw.css';
+import '@watergis/maplibre-gl-terradraw/dist/maplibre-gl-terradraw.css'
 
-import {onBeforeUnmount, ref, Ref} from 'vue'
-import type {Filters, InitMapOptions, UrbanLayer} from '@/types'
-import { floodZone, isDrawerOpen, soilQuality, BLUE_COLOR } from '@/stores'
+import { onBeforeUnmount, ref, Ref } from 'vue'
+import type { Filters, InitMapOptions, UrbanLayer } from '@/types'
+import {
+  floodZone,
+  isDrawerOpen,
+  isMenuOpen,
+  isFilterOpen,
+  soilQuality,
+  BLUE_COLOR,
+} from '@/stores'
 
 let hoveredFeatureId: Ref<string | number | null> | null = ref<null>
 let mapInstance: Map | null = null
 
-let measureControlInstance: MaplibreMeasureControl | null = null;
+let measureControlInstance: MaplibreMeasureControl | null = null
 
 export function initMap({
-                          container,
-                          maps,
-                          currentStyle,
-                          batiLayerUrl,
-                          onLoaded,
-                        }: InitMapOptions): Map {
+  container,
+  maps,
+  currentStyle,
+  batiLayerUrl,
+  onLoaded,
+}: InitMapOptions): Map {
   const styleObj = maps.find((s) => s.id === currentStyle)
   if (!styleObj) throw new Error('Invalid style ID')
 
   const map = new maplibregl.Map({
     container,
     style: {
-      version:8,
-      glyphs: "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",
-      sources:{
+      version: 8,
+      glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
+      sources: {},
+      layers: [],
     },
-    layers: []
-  },
     center: [5.4, 43.3],
     zoom: 13,
     maxZoom: 19,
@@ -38,25 +44,25 @@ export function initMap({
       [5.11, 43.17],
       [5.55, 43.45],
     ],
-  });
+  })
 
-  setMapInstance(map);
-setMeasureStyles();
+  setMapInstance(map)
+  setMeasureStyles()
 
   // Attach after style load: create control once per style load
   map.on('load', () => {
     addBatiLayer(map, batiLayerUrl)
-    addGroundLineLayer(map, batiLayerUrl);
-    ensureMeasureControlAttached();
+    addGroundLineLayer(map, batiLayerUrl)
+    ensureMeasureControlAttached()
     onLoaded?.(map)
   })
 
-  mapInstance = map;
-  return map;
+  mapInstance = map
+  return map
 }
 
 export function setMapInstance(map: Map) {
-  mapInstance = map;
+  mapInstance = map
 }
 
 /**
@@ -64,64 +70,63 @@ export function setMapInstance(map: Map) {
  */
 export function ensureMeasureControlAttached() {
   if (!mapInstance) {
-    return null;
+    return null
   }
   measureControlInstance = new MaplibreMeasureControl({
-    modes: ["linestring", "polygon", "delete"],
+    modes: ['linestring', 'polygon', 'delete'],
     open: true,
-  } );
-  mapInstance.addControl(measureControlInstance, "top-right");
+  })
+  mapInstance.addControl(measureControlInstance, 'top-right')
 
-  return measureControlInstance;
+  return measureControlInstance
 }
 
 /**
  * Function that sets the styling for draw/measure shapes in MapLibre
  */
 export function setMeasureStyles() {
-
   const layerIDs = [
     'td-measure-linestring',
     'td-measure-polygon',
     'td-measure-polygon-outline',
-    'td-measure-line-label',    // Line label
+    'td-measure-line-label', // Line label
     'td-measure-polygon-label', // Polygon label (Area)
-  ];
+  ]
 
-  let allLayersExist = true;
-  if(!mapInstance)return;
+  let allLayersExist = true
+  if (!mapInstance) return
 
-  layerIDs.forEach(id => {
+  layerIDs.forEach((id) => {
     if (mapInstance?.getLayer(id)) {
       if (id.includes('linestring') || id.includes('outline')) {
-        mapInstance?.setPaintProperty(id, 'line-color', BLUE_COLOR);
-        mapInstance?.setPaintProperty(id, 'line-width', 3);
+        mapInstance?.setPaintProperty(id, 'line-color', BLUE_COLOR)
+        mapInstance?.setPaintProperty(id, 'line-width', 3)
       }
       // polygon fill
       else if (id.includes('polygon') && !id.includes('label')) {
-        mapInstance?.setPaintProperty(id, 'fill-color', BLUE_COLOR);
-        mapInstance?.setPaintProperty(id, 'fill-opacity', 0.15);
+        mapInstance?.setPaintProperty(id, 'fill-color', BLUE_COLOR)
+        mapInstance?.setPaintProperty(id, 'fill-opacity', 0.15)
       }
       // Target the line label (Distance)
       else if (id === 'td-measure-line-label') {
-        mapInstance?.setPaintProperty(id, 'text-color', BLUE_COLOR);
-        mapInstance?.setPaintProperty(id, 'text-halo-color', '#ffffff');
-        mapInstance?.setPaintProperty(id, 'text-halo-width', 1.5);
+        mapInstance?.setPaintProperty(id, 'text-color', BLUE_COLOR)
+        mapInstance?.setPaintProperty(id, 'text-halo-color', '#ffffff')
+        mapInstance?.setPaintProperty(id, 'text-halo-width', 1.5)
       }
       // Target the polygon label (Area)
       else if (id === 'td-measure-polygon-label') {
-        mapInstance?.setPaintProperty(id, 'text-color', BLUE_COLOR);
-        mapInstance?.setPaintProperty(id, 'text-halo-color', '#ffffff');
-        mapInstance?.setPaintProperty(id, 'text-halo-width', 1.5);
+        mapInstance?.setPaintProperty(id, 'text-color', BLUE_COLOR)
+        mapInstance?.setPaintProperty(id, 'text-halo-color', '#ffffff')
+        mapInstance?.setPaintProperty(id, 'text-halo-width', 1.5)
       }
     } else {
-      allLayersExist = false;
+      allLayersExist = false
     }
-  });
+  })
 
   // Use allLayersExist to wait until ALL layers are ready
   if (!allLayersExist) {
-    setTimeout(setMeasureStyles, 200);
+    setTimeout(setMeasureStyles, 200)
   }
 }
 
@@ -174,7 +179,7 @@ export function addBatiLayer(map: Map, batiLayerUrl: string) {
     })
   }
 
-  map.moveLayer('batiments-fill');
+  map.moveLayer('batiments-fill')
   // Rebind hover safely
   handleHoverEvent(map)
 }
@@ -186,34 +191,31 @@ export function addBatiLayer(map: Map, batiLayerUrl: string) {
  * 3. Other layers below
  */
 export function enforceLayerOrder(map: Map) {
-  if (!map) return;
+  if (!map) return
 
-  const layers = map.getStyle().layers;
-  if (!layers) return;
+  const layers = map.getStyle().layers
+  if (!layers) return
   const terradrawLayers = layers
-    .filter(l => l.id.includes('gl-draw') || l.id.includes('td-measure'))
-    .map(l => l.id);
-  const batiLayers = ['batiments-fill', 'batiments-line'];
+    .filter((l) => l.id.includes('gl-draw') || l.id.includes('td-measure'))
+    .map((l) => l.id)
+  const batiLayers = ['batiments-fill', 'batiments-line']
   const otherLayers = layers
-    .filter(l =>
-      !terradrawLayers.includes(l.id) &&
-      !batiLayers.includes(l.id)
-    )
-    .map(l => l.id);
+    .filter((l) => !terradrawLayers.includes(l.id) && !batiLayers.includes(l.id))
+    .map((l) => l.id)
   try {
-    otherLayers.forEach(id => {
-      map.moveLayer(id, batiLayers[0]); // les mettre sous les bâtiments
-    });
-    batiLayers.forEach(id => {
+    otherLayers.forEach((id) => {
+      map.moveLayer(id, batiLayers[0]) // les mettre sous les bâtiments
+    })
+    batiLayers.forEach((id) => {
       if (map.getLayer(id)) {
-        map.moveLayer(id);
+        map.moveLayer(id)
       }
-    });
-    terradrawLayers.forEach(id => {
+    })
+    terradrawLayers.forEach((id) => {
       if (map.getLayer(id)) {
-        map.moveLayer(id);
+        map.moveLayer(id)
       }
-    });
+    })
   } catch (err) {
     //ignore
   }
@@ -260,7 +262,7 @@ export function addGroundLineLayer(map: Map, batiLayerUrl: string) {
 }
 
 export function handleHoverEvent(map: Map) {
-  console.log('Binding hover events for batiments-fill layer',map);
+  console.log('Binding hover events for batiments-fill layer', map)
 
   try {
     map.off('mouseleave', 'batiments-fill')
@@ -316,20 +318,26 @@ export function handleHoverEvent(map: Map) {
 
   map.on('click', 'batiments-fill', (e: MouseEvent & { features?: any[] }) => {
     const feature = e.features?.[0]
-    console.log('Clicked feature:', feature);
+    console.log('Clicked feature:', feature)
     if (!feature) return
 
     const properties = feature.properties
-    isDrawerOpen.value = true // reactive drawer toggle
     soilQuality.value = properties['argiles_alea'] ?? 'Inconnu'
     floodZone.value = properties['zone_inondable'] ? 'Oui' : 'Non'
+    showDrawerAndHideFilters()
   })
+}
+
+function showDrawerAndHideFilters() {
+  isDrawerOpen.value = true
+  isMenuOpen.value = false
+  isFilterOpen.value = false
 }
 
 export async function showUrbanLayers(map: Map, layer: UrbanLayer) {
   if (layer.visible) {
     if (!map.getSource(layer.sourceName)) {
-      map.addSource(layer.sourceName, layer.source);
+      map.addSource(layer.sourceName, layer.source)
     }
 
     if (!map.getLayer(layer.layerName)) {
@@ -339,8 +347,7 @@ export async function showUrbanLayers(map: Map, layer: UrbanLayer) {
         source: layer.sourceName,
         layout: { visibility: 'visible' },
         paint: layer.paint as any,
-      });
-
+      })
     } else {
       map.setLayoutProperty(layer.layerName, 'visibility', 'visible')
       map.moveLayer(layer.layerName)
@@ -350,7 +357,7 @@ export async function showUrbanLayers(map: Map, layer: UrbanLayer) {
       map.setLayoutProperty(layer.layerName, 'visibility', 'none')
     }
   }
-  enforceLayerOrder(map);
+  enforceLayerOrder(map)
 }
 
 export function toggleGroundQualityLayer(map: Map | null, show: boolean) {
@@ -374,18 +381,53 @@ export function toggleAllLayer(map: Map | null, show: boolean) {
 }
 
 export function toggleFloodZoneColor(map: Map | null, highlightFloodZone: boolean) {
-  if (!map || !map.getLayer('batiments-fill')) return;
+  if (!map || !map.getLayer('batiments-fill')) return
 
   map.setPaintProperty('batiments-fill', 'fill-color', [
     'case',
-    ['boolean', ['feature-state', 'hover'], false], '#FFC107', // hover color
+    ['boolean', ['feature-state', 'hover'], false],
+    '#FFC107', // hover color
     highlightFloodZone
       ? ['==', ['get', 'zone_inondable'], true]
       : ['==', ['get', 'zone_inondable'], false],
     '#FF0000', // highlight color
-    '#088',    // other features
-  ]);
+    '#088', // other features
+  ])
 }
 
+export function toggleFilteredLayer(
+  map: Map | null,
+  showFloodZoneYes: boolean,
+  showFloodZoneNo: boolean,
+  showArgileFort: boolean,
+  showArgileMoyen: boolean,
+) {
+  if (!map) return
 
+  const filter: any[] = ['all']
 
+  // flood zone
+  if (showFloodZoneYes && !showFloodZoneNo) {
+    filter.push(['==', ['get', 'zone_inondable'], true])
+  } else if (!showFloodZoneYes && showFloodZoneNo) {
+    filter.push(['==', ['get', 'zone_inondable'], false])
+  } else if (!showFloodZoneYes && !showFloodZoneNo) {
+    filter.push(['==', ['get', 'zone_inondable'], '___none___'])
+  }
+
+  // argile
+  if (showArgileFort && !showArgileMoyen) {
+    filter.push(['==', ['get', 'argiles_alea'], 'Fort'])
+  } else if (!showArgileFort && showArgileMoyen) {
+    filter.push(['==', ['get', 'argiles_alea'], 'Moyen'])
+  } else if (!showArgileFort && !showArgileMoyen) {
+    filter.push(['==', ['get', 'argiles_alea'], '___none___'])
+  }
+
+  // apply same filter to both fill and line
+  ;['batiments-fill', 'batiments-line'].forEach((layerId) => {
+    if (map.getLayer(layerId)) {
+      map.setFilter(layerId, filter)
+    }
+  })
+}

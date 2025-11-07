@@ -8,5 +8,6 @@ export {
   toggleAllLayer,
   toggleGroundQualityLayer,
   toggleFloodZoneColor,
-  enforceLayerOrder
+  enforceLayerOrder,
+  toggleFilteredLayer,
 } from './map.helpers'

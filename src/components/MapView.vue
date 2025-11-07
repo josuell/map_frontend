@@ -6,8 +6,8 @@ import {
   addBatiLayer,
   setMeasureStyles,
   showUrbanLayers as showUrbanLayerHelper,
-   addGroundLineLayer, toggleAllLayer,enforceLayerOrder,
-  toggleGroundQualityLayer, toggleFloodZoneColor
+  addGroundLineLayer, enforceLayerOrder,
+  toggleFilteredLayer
 
 } from '@/helpers'
 import { maps } from "@/data"
@@ -117,14 +117,14 @@ onBeforeUnmount((): void => {
   map = null
 })
 
-function onFilterChangeGroundQuality(filters: Filters): void {
-  toggleGroundQualityLayer(map, filters.ground_quality)
-}
-
 function onFilterChange(filters: Filters): void {
-  toggleAllLayer(map, filters.all)
-  toggleGroundQualityLayer(map, filters.ground_quality)
-  toggleFloodZoneColor(map, filters.floodZone)
+  toggleFilteredLayer(
+    map,
+    filters.floodZone.yes,
+    filters.floodZone.no,
+    filters.ground_quality.strong,
+    filters.ground_quality.mean
+  );
 }
 </script>
 
@@ -135,9 +135,7 @@ function onFilterChange(filters: Filters): void {
       <FilterBox @filter-change-all-layer="onFilterChange" />
     </div>
 
-
     <div ref="mapContainer" class="absolute inset-0 w-full h-full"></div>
-
     <div
       class="absolute bottom-5 right-5 flex flex-row gap-2.5 bg-white/85 p-2.5 rounded-xl shadow-[0_2px_6px_rgba(0,0,0,0.25)] z-20">
       <div v-for="m in maps" :key="m.id" :class="[
