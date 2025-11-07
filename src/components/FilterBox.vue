@@ -5,9 +5,9 @@ import { FilterIcon, CloseIcon } from "@/assets/icons";
 import type { Filters } from "@/types";
 
 
-const filters  = ref<Filters>({
-    ground_quality: false,
-    floodZone: false,
+const filters = ref<Filters>({
+  floodZone: { yes: true, no: true },
+  ground_quality: { strong: true, mean: true },
 });
 
 const emit = defineEmits([
@@ -41,24 +41,30 @@ watch(filters, (newFilters) => {
             Filtres
           </h2>
 
-          <!-- Zone inondable -->
+        <!-- Qualité du sol -->
           <div class="form-control flex flex-col gap-2 border-b border-[#363a0F]/30 pb-2">
-            <div class="flex flex-row items-center justify-between gap-x-4">
             <h3 class="text-sm font-medium text-black">Zone inondable</h3>
-              <input type="checkbox" v-model="filters.floodZone" class="toggle bg-[#363a0F] border-black ml-2" />
+            <div class="flex flex-row items-center justify-between gap-x-4">
+              <span class="label-text text-black">Oui</span>
+              <input type="checkbox" v-model="filters.floodZone.yes" class="toggle bg-[#363a0F] border-black ml-2" />
+            </div>
+            <div class="flex flex-row items-center justify-between gap-x-4">
+              <span class="label-text text-black">Non</span>
+              <input type="checkbox" v-model="filters.floodZone.no" class="toggle bg-[#363a0F] border-black ml-2" />
             </div>
           </div>
+
 
           <!-- Qualité du sol -->
           <div class="form-control flex flex-col gap-2 border-b border-[#363a0F]/30 pb-2">
             <h3 class="text-sm font-medium text-black">Qualité du sol</h3>
             <div class="flex flex-row items-center justify-between gap-x-4">
               <span class="label-text text-black">Fort</span>
-              <input type="checkbox" v-model="filters.all" class="toggle bg-[#363a0F] border-black ml-2" />
+              <input type="checkbox" v-model="filters.ground_quality.strong" class="toggle bg-[#363a0F] border-black ml-2" />
             </div>
             <div class="flex flex-row items-center justify-between gap-x-4">
               <span class="label-text text-black">Moyen</span>
-              <input type="checkbox" v-model="filters.ground_quality" class="toggle bg-[#363a0F] border-black ml-2" />
+              <input type="checkbox" v-model="filters.ground_quality.mean" class="toggle bg-[#363a0F] border-black ml-2" />
             </div>
           </div>
 
@@ -76,6 +82,5 @@ watch(filters, (newFilters) => {
           </div>
         </div>
       </div>
-
     </div>
 </template>

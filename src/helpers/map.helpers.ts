@@ -387,5 +387,43 @@ export function toggleFloodZoneColor(map: Map | null, highlightFloodZone: boolea
   ]);
 }
 
+export function toggleFilteredLayer(
+  map: Map | null,
+  showFloodZoneYes: boolean,
+  showFloodZoneNo: boolean,
+  showArgileFort: boolean,
+  showArgileMoyen: boolean
+) {
+  if (!map) return;
+
+  const filter: any[] = ['all'];
+
+  // flood zone
+  if (showFloodZoneYes && !showFloodZoneNo) {
+    filter.push(['==', ['get', 'zone_inondable'], true]);
+  } else if (!showFloodZoneYes && showFloodZoneNo) {
+    filter.push(['==', ['get', 'zone_inondable'], false]);
+  } else if (!showFloodZoneYes && !showFloodZoneNo) {
+    filter.push(['==', ['get', 'zone_inondable'], '___none___']);
+  }
+
+  // argile
+  if (showArgileFort && !showArgileMoyen) {
+    filter.push(['==', ['get', 'argiles_alea'], 'Fort']);
+  } else if (!showArgileFort && showArgileMoyen) {
+    filter.push(['==', ['get', 'argiles_alea'], 'Moyen']);
+  } else if (!showArgileFort && !showArgileMoyen) {
+    filter.push(['==', ['get', 'argiles_alea'], '___none___']);
+  }
+
+  // apply same filter to both fill and line
+  ['batiments-fill', 'batiments-line'].forEach(layerId => {
+    if (map.getLayer(layerId)) {
+      map.setFilter(layerId, filter);
+    }
+  });
+}
+
+
 
 
