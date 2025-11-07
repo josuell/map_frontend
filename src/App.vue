@@ -67,13 +67,12 @@ import { isDrawerOpen, soilQuality, floodZone } from "@/stores";
             <summary class="flex items-center justify-between bg-[#e3d7a7]">
               <span class="flex items-center gap-2">
                 <MapPin class="w-1 h-1" />
-                <span>Ecoles</span>
+                <span>Lycée</span>
               </span>
               <ChevronDown class="w-4 h-4" />
             </summary>
             <ul class="ml-6">
-              <li><a class="text-black hover:bg-neutral-300">Draw Area</a></li>
-              <li><a class="text-black hover:bg-neutral-300">Measure Distance</a></li>
+              <li><a class="text-black hover:bg-neutral-300">234m</a></li>
             </ul>
           </details>
         </li>
