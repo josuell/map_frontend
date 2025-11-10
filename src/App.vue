@@ -1,7 +1,7 @@
 <script setup>
 import MapView from "./components/MapView.vue";
 import Logo from './assets/images/logo_.png';
-import { isDrawerOpen, soilQuality, floodZone } from "@/stores";
+import { isDrawerOpen, soilQuality, floodZone,roofing } from "@/stores";
 </script>
 
 <template>
@@ -57,6 +57,22 @@ import { isDrawerOpen, soilQuality, floodZone } from "@/stores";
             </summary>
             <ul class="ml-6">
               <li><a class="text-black hover:bg-neutral-300">{{ floodZone }}</a></li>
+            </ul>
+          </details>
+        </li>
+
+                <!-- Collapsible Item 2 -->
+        <li>
+          <details>
+            <summary class="flex items-center justify-between bg-[#e3d7a7]">
+              <span class="flex items-center gap-2">
+                <Building2 class="w-1 h-1" />
+                <span>Toiture</span>
+              </span>
+              <ChevronDown class="w-4 h-4" />
+            </summary>
+            <ul class="ml-6">
+              <li><a class="text-black hover:bg-neutral-300">{{ roofing }}</a></li>
             </ul>
           </details>
         </li>
