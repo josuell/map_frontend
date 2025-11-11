@@ -3,6 +3,7 @@ import { MaplibreMeasureControl } from '@watergis/maplibre-gl-terradraw'
 import '@watergis/maplibre-gl-terradraw/dist/maplibre-gl-terradraw.css'
 
 import { onBeforeUnmount, ref, Ref } from 'vue'
+import {minZoom,maxZoom} from '@/stores'
 import type { Filters, InitMapOptions, UrbanLayer } from '@/types'
 import {
   floodZone,
@@ -40,8 +41,8 @@ export function initMap({
     },
     center: [5.4, 43.3],
     zoom: 13,
-    maxZoom: 19,
-    minZoom: 8,
+    maxZoom: maxZoom,
+    minZoom: minZoom,
     maxBounds: [
       [5.11, 43.17],
       [5.55, 43.45],
@@ -148,8 +149,8 @@ export function addBatiLayer(map: Map, batiLayerUrl: string) {
     map.addSource('bati_marseille_layer', {
       type: 'vector',
       tiles: [batiLayerUrl],
-      minzoom: 8,
-      maxzoom: 18,
+      minzoom: minZoom,
+      maxzoom: maxZoom,
     })
   }
 
@@ -230,8 +231,8 @@ export function addGroundLineLayer(map: Map, batiLayerUrl: string) {
     map.addSource('ground_grip_layer', {
       type: 'vector',
       tiles: [batiLayerUrl],
-      minzoom: 0,
-      maxzoom: 18,
+      minzoom: minZoom,
+      maxzoom: maxZoom,
     })
 
     map.addLayer({
