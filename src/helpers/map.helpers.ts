@@ -10,7 +10,9 @@ import {
   isMenuOpen,
   isFilterOpen,
   soilQuality,
+  roofing,
   BLUE_COLOR,
+  floorsNumber,
 } from '@/stores'
 
 let hoveredFeatureId: Ref<string | number | null> | null = ref<null>
@@ -324,6 +326,8 @@ export function handleHoverEvent(map: Map) {
     const properties = feature.properties
     soilQuality.value = properties['argiles_alea'] ?? 'Inconnu'
     floodZone.value = properties['zone_inondable'] ? 'Oui' : 'Non'
+    roofing.value = properties['ffo_bat_mat_toit_txt'] ?? 'Inconnu'
+    floorsNumber.value = properties['ffo_bat_nb_niveau'] ?? 'Inconnu'
     showDrawerAndHideFilters()
   })
 }
