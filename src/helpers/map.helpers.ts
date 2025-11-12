@@ -2,7 +2,7 @@ import maplibregl, { Map } from 'maplibre-gl'
 import { MaplibreMeasureControl } from '@watergis/maplibre-gl-terradraw'
 import '@watergis/maplibre-gl-terradraw/dist/maplibre-gl-terradraw.css'
 
-import { onBeforeUnmount, ref, Ref } from 'vue'
+import { ref, Ref } from 'vue'
 import {minZoom,maxZoom} from '@/stores'
 import type { Filters, InitMapOptions, UrbanLayer } from '@/types'
 import {

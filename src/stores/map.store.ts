@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import { fetchHighBuildings } from "@api/map.api";
+import { fetchHighBuildings } from "@/api/map.api";
 import { maps } from "@/data";
 
 /**
