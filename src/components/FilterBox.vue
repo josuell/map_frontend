@@ -37,7 +37,7 @@ watch(filters, (newFilters) => {
             <CloseIcon v-else />
 
             <span class="
-                absolute right-full top-1/2 -translate-y-1/2  /* Positionnement à gauche */
+                absolute right-full top-1/2 -translate-y-1/2  
                 mr-2 px-3 py-1 
                 bg-gray-800 text-white text-sm font-medium
                 rounded-lg shadow-md whitespace-nowrap 
