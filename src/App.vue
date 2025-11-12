@@ -2,9 +2,11 @@
 import MapView from './components/MapView.vue'
 import ChuttableModal from './components/ChuttableModal.vue'
 import ChuttableSidebar from './components/ChuttableSidebar.vue'
+import { CollapsibleItem } from "@/components"
 import Logo from './assets/images/logo_.png'
-import { isDrawerOpen, soilQuality, floodZone, chuttableStatus } from '@/stores'
+import { isDrawerOpen, soilQuality, floodZone, chuttableStatus, roofing, floorsNumber } from '@/stores'
 import { useChuttable } from '@/composables/useChuttable'
+import { Home, Building2, MapPin } from "lucide-vue-next"
 
 // Use composable for all chuttable logic
 const {
@@ -16,10 +18,6 @@ const {
   markNonChuttable,
   handleModalConfirm,
 } = useChuttable()
-import { MapView, CollapsibleItem } from "@/components";
-import Logo from './assets/images/logo_.png';
-import { isDrawerOpen, soilQuality, floodZone, roofing, floorsNumber } from "@/stores";
-import { Home, Building2, MapPin } from "lucide-vue-next";
 
 const collapsibleItems = [
   { label: "Qualité du sol", icon: Home, value: soilQuality },
