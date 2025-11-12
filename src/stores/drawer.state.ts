@@ -15,3 +15,5 @@ export const chuttableStatus = ref<{
   error: null
 });
 export const currentParcelleId = ref<string | number | null>(null);
+export const roofing = ref<string>("");
+export const floorsNumber = ref<number>("");

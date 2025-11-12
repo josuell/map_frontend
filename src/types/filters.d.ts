@@ -1,4 +1,10 @@
-export type Filters = {
-  all: boolean;
-  ground_quality: boolean;
-};
+export interface Filters {
+  floodZone: {
+    yes: boolean;
+    no: boolean;
+  };
+  ground_quality: {
+    strong: boolean;
+    mean: boolean;
+  };
+}

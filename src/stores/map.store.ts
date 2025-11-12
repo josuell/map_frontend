@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import { fetchHighBuildings } from "@api/map.api";
+import { fetchHighBuildings } from "@/api/map.api";
 import { maps } from "@/data";
 
 /**
@@ -9,7 +9,7 @@ interface MapStyle {
   id: string;
   name: string;
   source: string;
-  [key: string]: any; 
+  [key: string]: any;
 }
 
 /**
@@ -80,5 +80,8 @@ export const useMapStore = defineStore("map", {
     },
   },
 });
+
+export const minZoom:number=8;
+export const maxZoom:number=15;
 
 
