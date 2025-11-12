@@ -49,8 +49,8 @@ export function initMap({
     ],
   })
 
-  setMapInstance(map)
-  setMeasureStyles()
+  setMapInstance(map);
+  setMeasureStyles();
 
   // Attach after style load: create control once per style load
   map.on('load', () => {
@@ -58,10 +58,28 @@ export function initMap({
     addGroundLineLayer(map, batiLayerUrl)
     ensureMeasureControlAttached()
     onLoaded?.(map)
-  })
+  });
+  setTimeout(() => {
+                    document
+                        .querySelector(".maplibregl-terradraw-measure-add-linestring-button")
+                        ?.setAttribute("title", "Dessiner une ligne");
 
-  mapInstance = map
-  return map
+                    document
+                        .querySelector(".maplibregl-terradraw-measure-add-polygon-button")
+                        ?.setAttribute("title", "Dessiner une polygone");
+
+                    document
+                        .querySelector(".maplibregl-terradraw-measure-add-circle-button")
+                        ?.setAttribute("title", "Dessiner un cercle");
+
+                    document
+                        .querySelector(".maplibregl-terradraw-measure-delete-button")
+                        ?.setAttribute("title", "Supprimer");
+
+                }, 500);
+
+  mapInstance = map;
+  return map;
 }
 
 export function setMapInstance(map: Map) {

@@ -29,10 +29,23 @@ watch(filters, (newFilters) => {
 </script>
 <template>
     <div class="relative z-50 flex items-start">
-        <button @click="toggleFilter"
-            class="btn btn-square btn-ghost bg-[#3a3f0a] text-white hover:bg-[#6F5D16] transition-all shadow-md z-[60]">
+        
+       <button @click="toggleFilter"
+            class="btn btn-square btn-ghost bg-[#3a3f0a] text-white hover:bg-[#6F5D16] transition-all shadow-md z-[60] relative group">
+            
             <FilterIcon v-if="!isFilterOpen" />
             <CloseIcon v-else />
+
+            <span class="
+                absolute right-full top-1/2 -translate-y-1/2  /* Positionnement à gauche */
+                mr-2 px-3 py-1 
+                bg-gray-800 text-white text-sm font-medium
+                rounded-lg shadow-md whitespace-nowrap 
+                opacity-0 group-hover:opacity-100 
+                transition-opacity duration-300 pointer-events-none z-50
+            ">
+                Filtres
+            </span>
         </button>
 
         <div v-show="isFilterOpen"
@@ -42,7 +55,6 @@ watch(filters, (newFilters) => {
                     Filtres
                 </h2>
 
-                <!-- Qualité du sol -->
                 <div class="form-control flex flex-col gap-2 border-b border-[#363a0F]/30 pb-2">
                     <h3 class="text-sm font-medium text-black">Zone inondable</h3>
                     <div class="flex flex-row items-center justify-between gap-x-4">
@@ -58,7 +70,6 @@ watch(filters, (newFilters) => {
                 </div>
 
 
-                <!-- Qualité du sol -->
                 <div class="form-control flex flex-col gap-2 border-b border-[#363a0F]/30 pb-2">
                     <h3 class="text-sm font-medium text-black">Qualité du sol</h3>
                     <div class="flex flex-row items-center justify-between gap-x-4">
@@ -73,7 +84,6 @@ watch(filters, (newFilters) => {
                     </div>
                 </div>
 
-                <!-- Ville du 1/4 d'heure -->
                 <div class="form-control flex flex-col gap-2 border-b border-[#363a0F]/30 pb-2">
                     <h3 class="text-sm font-medium text-black">Ville du 1/4 d'heure</h3>
                     <div class="flex flex-row items-center justify-between gap-x-4">

@@ -16,10 +16,23 @@ function toggleMenu() {
 
 <template>
   <div class="relative z-50 flex items-start">
-    <button @click="toggleMenu"
-      class="btn btn-square btn-ghost bg-[#3a3f0a] text-white hover:bg-[#6F5D16] transition-all shadow-md z-[60]">
+    
+   <button @click="toggleMenu"
+      class="btn btn-square btn-ghost bg-[#3a3f0a] text-white hover:bg-[#6F5D16] transition-all shadow-md z-[60] relative group">
+      
       <HamburgerIcon v-if="!isMenuOpen" />
       <CloseIcon v-else />
+
+      <span class="
+        absolute right-full top-1/2 -translate-y-1/2  /* Positionnement à gauche */
+        mr-2 px-3 py-1 
+        bg-gray-800 text-white text-sm font-medium
+        rounded-lg shadow-md whitespace-nowrap 
+        opacity-0 group-hover:opacity-100 
+        transition-opacity duration-300 pointer-events-none z-50
+      ">
+        Couches Urbaines
+      </span>
     </button>
 
     <div v-show="isMenuOpen" class="card w-auto bg-[#F8F5E9] shadow-md absolute right-full mr-2 z-[50] whitespace-nowrap w-fit">
