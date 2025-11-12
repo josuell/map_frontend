@@ -117,7 +117,8 @@ const collapsibleItems = [
         />
         <CollapsibleItem v-for="(item, index) in collapsibleItems" :key="index" :label="item.label" :icon="item.icon"
           :value="item.value" />
-      </ul>
+
+        </ul>
     </div>
 
     <!-- Modal Component -->
