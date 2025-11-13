@@ -73,13 +73,18 @@ watch(filters, (newFilters) => {
                 <div class="form-control flex flex-col gap-2 border-b border-[#363a0F]/30 pb-2">
                     <h3 class="text-sm font-medium text-black">Qualité du sol</h3>
                     <div class="flex flex-row items-center justify-between gap-x-4">
-                        <span class="label-text text-black">Fort</span>
+                        <span class="label-text text-black">Aléa Fort</span>
                         <input type="checkbox" v-model="filters.ground_quality.strong"
                             class="toggle bg-[#363a0F] border-black ml-2" />
                     </div>
                     <div class="flex flex-row items-center justify-between gap-x-4">
-                        <span class="label-text text-black">Moyen</span>
+                        <span class="label-text text-black">Aléa Moyen</span>
                         <input type="checkbox" v-model="filters.ground_quality.mean"
+                            class="toggle bg-[#363a0F] border-black ml-2" />
+                    </div>
+                    <div class="flex flex-row items-center justify-between gap-x-4">
+                        <span class="label-text text-black">Aléa Faible</span>
+                        <input type="checkbox" v-model="filters.ground_quality.weak!"
                             class="toggle bg-[#363a0F] border-black ml-2" />
                     </div>
                 </div>
