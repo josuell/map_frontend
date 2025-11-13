@@ -3,8 +3,7 @@ import { MaplibreMeasureControl } from '@watergis/maplibre-gl-terradraw'
 import '@watergis/maplibre-gl-terradraw/dist/maplibre-gl-terradraw.css'
 
 import { ref, Ref } from 'vue'
-import {minZoom,maxZoom} from '@/stores'
-import type { Filters, InitMapOptions, UrbanLayer } from '@/types'
+import type { InitMapOptions, UrbanLayer } from '@/types'
 import {
   floodZone,
   isDrawerOpen,
@@ -14,7 +13,12 @@ import {
   roofing,
   BLUE_COLOR,
   floorsNumber,
+  chuttableStatus,
+  currentParcelleId,
+  minZoom,
+  maxZoom
 } from '@/stores'
+import { fetchChuttableStatus } from '@/api/chuttable.api'
 
 let hoveredFeatureId: Ref<string | number | null> | null = ref<null>
 let mapInstance: Map | null = null
@@ -283,8 +287,6 @@ export function addGroundLineLayer(map: Map, batiLayerUrl: string) {
 }
 
 export function handleHoverEvent(map: Map) {
-  console.log('Binding hover events for batiments-fill layer', map)
-
   try {
     map.off('mouseleave', 'batiments-fill')
   } catch {
@@ -337,9 +339,8 @@ export function handleHoverEvent(map: Map) {
     map.getCanvas().style.cursor = ''
   })
 
-  map.on('click', 'batiments-fill', (e: MouseEvent & { features?: any[] }) => {
+  map.on('click', 'batiments-fill', async (e: MouseEvent & { features?: any[] }) => {
     const feature = e.features?.[0]
-    console.log('Clicked feature:', feature)
     if (!feature) return
 
     const properties = feature.properties
@@ -348,6 +349,50 @@ export function handleHoverEvent(map: Map) {
     roofing.value = properties['ffo_bat_mat_toit_txt'] ?? 'Inconnu'
     floorsNumber.value = properties['ffo_bat_nb_niveau'] ?? 'Inconnu'
     showDrawerAndHideFilters()
+
+    // Get parcelle ID from feature properties
+    const parcelleId = feature.id ?? properties?.id ?? properties?.fid ?? properties?.pk
+
+    if (parcelleId) {
+      currentParcelleId.value = parcelleId
+
+      // Reset status and set loading
+      chuttableStatus.value = {
+        treated: false,
+        data: null,
+        loading: true,
+        error: null
+      }
+
+      try {
+        const chuttableData = await fetchChuttableStatus(parcelleId)
+
+        if (chuttableData) {
+          // Parcelle has been treated
+          chuttableStatus.value = {
+            treated: true,
+            data: chuttableData,
+            loading: false,
+            error: null
+          }
+        } else {
+          // Parcelle not found - hasn't been treated
+          chuttableStatus.value = {
+            treated: false,
+            data: { notTreated: true },
+            loading: false,
+            error: null
+          }
+        }
+      } catch (error) {
+        chuttableStatus.value = {
+          treated: false,
+          data: null,
+          loading: false,
+          error: error instanceof Error ? error.message : 'Error fetching chuttable status'
+        }
+      }
+    }
   })
 }
 

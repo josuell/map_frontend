@@ -5,7 +5,13 @@ export default {
     "./src/**/*.{vue,js,ts,jsx,tsx}",
   ],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        borderBox : "var(--color-borderbox)",
+        backgroundBox : "var(--color-backgroudbox)",
+        inputCheckbox : "var(--color-inputcheckbox)",
+      }
+    },
   },
   plugins: [require("daisyui")],
   daisyui: {

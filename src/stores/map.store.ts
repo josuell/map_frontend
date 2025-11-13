@@ -82,6 +82,6 @@ export const useMapStore = defineStore("map", {
 });
 
 export const minZoom:number=8;
-export const maxZoom:number=15;
+export const maxZoom:number=18;
 
 
