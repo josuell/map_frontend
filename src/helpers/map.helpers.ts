@@ -12,6 +12,9 @@ import {
   soilQuality,
   roofing,
   BLUE_COLOR,
+  GREEN_COLOR,
+  RED_COLOR,
+  GREEN25_COLOR,
   floorsNumber,
   chuttableStatus,
   currentParcelleId,
@@ -20,8 +23,9 @@ import {
 } from '@/stores'
 import { fetchChuttableStatus } from '@/api/chuttable.api'
 
-let hoveredFeatureId: Ref<string | number | null> | null = ref<null>
 let mapInstance: Map | null = null
+let hoveredFeatureId: Ref<string | number | null> | null = ref<null>
+export const selectedFeatureId = ref<number | null>(null)
 
 let measureControlInstance: MaplibreMeasureControl | null = null
 
@@ -114,8 +118,8 @@ export function setMeasureStyles() {
     'td-measure-linestring',
     'td-measure-polygon',
     'td-measure-polygon-outline',
-    'td-measure-line-label', // Line label
-    'td-measure-polygon-label', // Polygon label (Area)
+    'td-measure-line-label', 
+    'td-measure-polygon-label', 
   ]
 
   let allLayersExist = true
@@ -156,27 +160,23 @@ export function setMeasureStyles() {
 }
 
 export function addBatiLayer(map: Map, batiLayerUrl: string) {
-  // make sure style is loaded before adding sources/layers
   if (!map.style || !map.isStyleLoaded?.()) {
-    // if style not loaded yet, listen once and retry
     map.once('styledata', () => {
-      // slight delay to ensure style internals ready
       setTimeout(() => addBatiLayer(map, batiLayerUrl), 50)
     })
     return
   }
 
-  // add source if missing
   if (!map.getSource('bati_marseille_layer')) {
     map.addSource('bati_marseille_layer', {
       type: 'vector',
       tiles: [batiLayerUrl],
       minzoom: minZoom,
       maxzoom: maxZoom,
+      promoteId: 'id'
     })
   }
 
-  // Fill layer
   if (!map.getLayer('batiments-fill')) {
     map.addLayer({
       id: 'batiments-fill',
@@ -184,13 +184,22 @@ export function addBatiLayer(map: Map, batiLayerUrl: string) {
       source: 'bati_marseille_layer',
       'source-layer': 'bati_marseille_layer',
       paint: {
-        'fill-color': ['case', ['boolean', ['feature-state', 'hover'], false], '#FFC107', '#088'],
-        'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.6, 0.4],
+        'fill-color': [
+          'case',
+          ['boolean', ['feature-state', 'selected'], false], RED_COLOR,
+          ['boolean', ['feature-state', 'hover'], false], GREEN_COLOR,
+          GREEN25_COLOR
+        ],
+        'fill-opacity': [
+          'case',
+          ['boolean', ['feature-state', 'selected'], false], 0.8,       
+          ['boolean', ['feature-state', 'hover'], false], 0.6,          
+          0.4                                                           
+        ]
       },
     })
   }
 
-  // Line layer
   if (!map.getLayer('batiments-line')) {
     map.addLayer({
       id: 'batiments-line',
@@ -198,14 +207,13 @@ export function addBatiLayer(map: Map, batiLayerUrl: string) {
       source: 'bati_marseille_layer',
       'source-layer': 'bati_marseille_layer',
       paint: {
-        'line-color': '#088',
+        'line-color': GREEN25_COLOR,
         'line-width': 2,
       },
     })
   }
 
   map.moveLayer('batiments-fill')
-  // Rebind hover safely
   handleHoverEvent(map)
 }
 
@@ -224,14 +232,20 @@ export function enforceLayerOrder(map: Map) {
     .filter((l) => l.id.includes('gl-draw') || l.id.includes('td-measure'))
     .map((l) => l.id)
   const batiLayers = ['batiments-fill', 'batiments-line']
+  const groundGrip = ['ground-grip-fill', 'ground-line']
   const otherLayers = layers
     .filter((l) => !terradrawLayers.includes(l.id) && !batiLayers.includes(l.id))
     .map((l) => l.id)
   try {
     otherLayers.forEach((id) => {
-      map.moveLayer(id, batiLayers[0]) // les mettre sous les bâtiments
+      map.moveLayer(id, batiLayers[0])
     })
     batiLayers.forEach((id) => {
+      if (map.getLayer(id)) {
+        map.moveLayer(id)
+      }
+    })
+    groundGrip.forEach((id) => {
       if (map.getLayer(id)) {
         map.moveLayer(id)
       }
@@ -286,21 +300,25 @@ export function addGroundLineLayer(map: Map, batiLayerUrl: string) {
   }
 }
 
-export function handleHoverEvent(map: Map) {
+export function handleHoverEvent(map: maplibregl.Map) {
   try {
     map.off('mouseleave', 'batiments-fill')
+    map.off('mousemove', 'batiments-fill')
+    map.off('click', 'batiments-fill')
   } catch {
     // ignore
   }
 
   map.on('mousemove', 'batiments-fill', (e) => {
+
+
     if (!e.features?.length) return
     const feature = e.features[0]
     const fid =
       feature.id ?? feature.properties?.id ?? feature.properties?.fid ?? feature.properties?.pk
     if (fid == null) return
 
-    if (hoveredFeatureId?.value != null && hoveredFeatureId.value !== fid) {
+    if (hoveredFeatureId.value != null && hoveredFeatureId.value !== fid) {
       map.setFeatureState(
         {
           source: 'bati_marseille_layer',
@@ -311,7 +329,7 @@ export function handleHoverEvent(map: Map) {
       )
     }
 
-    hoveredFeatureId!.value = fid
+    hoveredFeatureId.value = fid
     map.setFeatureState(
       {
         source: 'bati_marseille_layer',
@@ -325,7 +343,7 @@ export function handleHoverEvent(map: Map) {
   })
 
   map.on('mouseleave', 'batiments-fill', () => {
-    if (hoveredFeatureId?.value != null) {
+    if (hoveredFeatureId.value != null) {
       map.setFeatureState(
         {
           source: 'bati_marseille_layer',
@@ -335,13 +353,51 @@ export function handleHoverEvent(map: Map) {
         { hover: false },
       )
     }
-    hoveredFeatureId!.value = null
+    hoveredFeatureId.value = null
     map.getCanvas().style.cursor = ''
   })
 
-  map.on('click', 'batiments-fill', async (e: MouseEvent & { features?: any[] }) => {
+  map.on('click', 'batiments-fill', (e) => {
     const feature = e.features?.[0]
     if (!feature) return
+
+    const fid =
+      feature.id ?? feature.properties?.id ?? feature.properties?.fid ?? feature.properties?.pk
+    if (fid == null) return
+
+    if (selectedFeatureId.value === fid) {
+      map.setFeatureState(
+        {
+          source: 'bati_marseille_layer',
+          sourceLayer: 'bati_marseille_layer',
+          id: fid,
+        },
+        { selected: true },
+      )
+      selectedFeatureId.value = null
+      return
+    }
+
+    if (selectedFeatureId.value != null && selectedFeatureId.value !== fid) {
+      map.setFeatureState(
+        {
+          source: 'bati_marseille_layer',
+          sourceLayer: 'bati_marseille_layer',
+          id: selectedFeatureId.value,
+        },
+        { selected: false },
+      )
+    }
+
+    selectedFeatureId.value = fid
+    map.setFeatureState(
+      {
+        source: 'bati_marseille_layer',
+        sourceLayer: 'bati_marseille_layer',
+        id: fid,
+      },
+      { selected: false },
+    )
 
     const properties = feature.properties
     soilQuality.value = properties['argiles_alea'] ?? 'Inconnu'
@@ -349,51 +405,8 @@ export function handleHoverEvent(map: Map) {
     roofing.value = properties['ffo_bat_mat_toit_txt'] ?? 'Inconnu'
     floorsNumber.value = properties['ffo_bat_nb_niveau'] ?? 'Inconnu'
     showDrawerAndHideFilters()
-
-    // Get parcelle ID from feature properties
-    const parcelleId = feature.id ?? properties?.id ?? properties?.fid ?? properties?.pk
-
-    if (parcelleId) {
-      currentParcelleId.value = parcelleId
-
-      // Reset status and set loading
-      chuttableStatus.value = {
-        treated: false,
-        data: null,
-        loading: true,
-        error: null
-      }
-
-      try {
-        const chuttableData = await fetchChuttableStatus(parcelleId)
-
-        if (chuttableData) {
-          // Parcelle has been treated
-          chuttableStatus.value = {
-            treated: true,
-            data: chuttableData,
-            loading: false,
-            error: null
-          }
-        } else {
-          // Parcelle not found - hasn't been treated
-          chuttableStatus.value = {
-            treated: false,
-            data: { notTreated: true },
-            loading: false,
-            error: null
-          }
-        }
-      } catch (error) {
-        chuttableStatus.value = {
-          treated: false,
-          data: null,
-          loading: false,
-          error: error instanceof Error ? error.message : 'Error fetching chuttable status'
-        }
-      }
-    }
   })
+
 }
 
 function showDrawerAndHideFilters() {
@@ -454,12 +467,12 @@ export function toggleFloodZoneColor(map: Map | null, highlightFloodZone: boolea
   map.setPaintProperty('batiments-fill', 'fill-color', [
     'case',
     ['boolean', ['feature-state', 'hover'], false],
-    '#FFC107', // hover color
+    '#FFC107', 
     highlightFloodZone
       ? ['==', ['get', 'zone_inondable'], true]
       : ['==', ['get', 'zone_inondable'], false],
-    '#FF0000', // highlight color
-    '#088', // other features
+    '#FF0000', 
+    RED_COLOR, 
   ])
 }
 
