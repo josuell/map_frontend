@@ -1,27 +1,9 @@
+import { ChuttableResponse, ChuttableData } from '@/types/formChuttable'
 import axios from 'axios'
 
 // Base URL for chuttable CRUD operations
-const CHUTTABLE_BASE_URL = 'http://localhost:8000/chuttable-crud/chuttables'
-
-// Types
-export interface ChuttableData {
-  id?: string | number
-  chuttable: boolean
-  sdp_brut: [string, string]
-  sdp_minus_25: [string, string]
-  shab: [string, string]
-  stationnement: [string, string]
-}
-
-export interface ChuttableResponse {
-  id: string | number
-  chuttable: boolean
-  sdp_brut: [string, string]
-  sdp_minus_25: [string, string]
-  shab: [string, string]
-  stationnement: [string, string]
-  notTreated?: boolean
-}
+const API_BASE_URL = import.meta.env.VITE_API_URL
+const CHUTTABLE_BASE_URL = `${API_BASE_URL}/chuttable-crud/chuttables`
 
 /**
  * Fetch chuttable status by parcelle ID
@@ -31,9 +13,7 @@ export const fetchChuttableStatus = async (
   parcelleId: string | number,
 ): Promise<ChuttableResponse | null> => {
   try {
-    const response = await axios.get<ChuttableResponse>(
-      `${CHUTTABLE_BASE_URL}/${parcelleId}/`,
-    )
+    const response = await axios.get<ChuttableResponse>(`${CHUTTABLE_BASE_URL}/${parcelleId}/`)
     return response.data
   } catch (error) {
     if (axios.isAxiosError(error) && error.response?.status === 404) {
@@ -58,7 +38,6 @@ export const createChuttable = async (
     })
     return response.data
   } catch (error) {
-    console.error('Error creating chuttable:', error)
     throw error
   }
 }
@@ -77,7 +56,6 @@ export const updateChuttable = async (
     )
     return response.data
   } catch (error) {
-    console.error('Error updating chuttable:', error)
     throw error
   }
 }

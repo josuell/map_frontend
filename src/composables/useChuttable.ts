@@ -34,14 +34,6 @@ export function useChuttable() {
         chuttableStatus.value.data && !chuttableStatus.value.data.notTreated
       const chuttableId = chuttableStatus.value.data?.id
 
-      // Debug: check chuttable type
-      console.log(
-        'formData.chuttable type:',
-        typeof formData.value.chuttable,
-        'value:',
-        formData.value.chuttable,
-      )
-
       // Use API service instead of direct fetch
       const result = await saveChuttable(
         currentParcelleId.value,
@@ -54,8 +46,6 @@ export function useChuttable() {
         },
         isAlreadyTreated ? chuttableId : undefined,
       )
-
-      console.log('Data saved successfully:', result)
 
       // Update chuttable status
       chuttableStatus.value = {
@@ -70,8 +60,7 @@ export function useChuttable() {
       // Reset form after successful save
       resetForm()
     } catch (error) {
-      console.error('Error saving data:', error)
-      // Keep modal open on error so user can retry
+      throw error;
     }
   }
 
@@ -108,7 +97,6 @@ export function useChuttable() {
   const markChuttable = () => {
     // Open modal with chuttable forced to true
     showModal(true)
-    console.log('Site marked as chuttable')
   }
 
   // Handler for modal confirmation (forces chuttable to true)
@@ -139,8 +127,6 @@ export function useChuttable() {
         isAlreadyTreated ? chuttableId : undefined,
       )
 
-      console.log('Building marked as non-chuttable:', result)
-
       // Update chuttable status
       chuttableStatus.value = {
         treated: true,
@@ -154,7 +140,7 @@ export function useChuttable() {
       // Reset form after update
       resetForm()
     } catch (error) {
-      console.error('Error updating data:', error)
+      throw error;
     } finally {
       traiteModal.value?.closeModal()
     }

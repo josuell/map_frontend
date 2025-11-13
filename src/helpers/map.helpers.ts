@@ -18,7 +18,7 @@ import {
   minZoom,
   maxZoom
 } from '@/stores'
-import { fetchChuttableStatus } from '@/api/map.api'
+import { fetchChuttableStatus } from '@/api/chuttable.api'
 
 let hoveredFeatureId: Ref<string | number | null> | null = ref<null>
 let mapInstance: Map | null = null
@@ -287,8 +287,6 @@ export function addGroundLineLayer(map: Map, batiLayerUrl: string) {
 }
 
 export function handleHoverEvent(map: Map) {
-  console.log('Binding hover events for batiments-fill layer', map)
-
   try {
     map.off('mouseleave', 'batiments-fill')
   } catch {
@@ -343,7 +341,6 @@ export function handleHoverEvent(map: Map) {
 
   map.on('click', 'batiments-fill', async (e: MouseEvent & { features?: any[] }) => {
     const feature = e.features?.[0]
-    console.log('Clicked feature:', feature)
     if (!feature) return
 
     const properties = feature.properties
