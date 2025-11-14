@@ -25,17 +25,16 @@ import { fetchChuttableStatus } from '@/api/chuttable.api'
 
 let mapInstance: Map | null = null
 let hoveredFeatureId: Ref<string | number | null> | null = ref<null>
-export const selectedFeatureId = ref<number | null>(null)
-
+export const selectedFeatureId = ref<number | string | null>(null)
 let measureControlInstance: MaplibreMeasureControl | null = null
 
 export function initMap({
-  container,
-  maps,
-  currentStyle,
-  batiLayerUrl,
-  onLoaded,
-}: InitMapOptions): Map {
+                          container,
+                          maps,
+                          currentStyle,
+                          batiLayerUrl,
+                          onLoaded,
+                        }: InitMapOptions): Map {
   const styleObj = maps.find((s) => s.id === currentStyle)
   if (!styleObj) throw new Error('Invalid style ID')
 
@@ -157,6 +156,49 @@ export function setMeasureStyles() {
   }
 }
 
+/**
+ * Reorganizes the layer order on the map according to the defined hierarchy.
+ * 1. Terradraw / Measurement at the top
+ * 2. Buildings next
+ * 3. Other layers below
+ */
+export function enforceLayerOrder(map: Map) {
+  if (!map) return
+
+  const layers = map.getStyle().layers
+  if (!layers) return
+  const terradrawLayers = layers
+    .filter((l) => l.id.includes('gl-draw') || l.id.includes('td-measure'))
+    .map((l) => l.id)
+  const batiLayers = ['batiments-fill', 'batiments-line']
+  const groundGrip = ['ground-grip-fill', 'ground-line']
+  const otherLayers = layers
+    .filter((l) => !terradrawLayers.includes(l.id) && !batiLayers.includes(l.id))
+    .map((l) => l.id)
+  try {
+    otherLayers.forEach((id) => {
+      map.moveLayer(id, batiLayers[0])
+    })
+    batiLayers.forEach((id) => {
+      if (map.getLayer(id)) {
+        map.moveLayer(id, terradrawLayers[0])
+      }
+    })
+    groundGrip.forEach((id) => {
+      if (map.getLayer(id)) {
+        map.moveLayer(id, terradrawLayers[0])
+      }
+    })
+    terradrawLayers.forEach((id) => {
+      if (map.getLayer(id)) {
+        map.moveLayer(id)
+      }
+    })
+  } catch (err) {
+    //ignore
+  }
+}
+
 export function addBatiLayer(map: Map, batiLayerUrl: string) {
   if (!map.style || !map.isStyleLoaded?.()) {
     map.once('styledata', () => {
@@ -192,10 +234,8 @@ export function addBatiLayer(map: Map, batiLayerUrl: string) {
         ],
         'fill-opacity': [
           'case',
-          ['boolean', ['feature-state', 'selected'], false],
-          0.8,
-          ['boolean', ['feature-state', 'hover'], false],
-          0.6,
+          ['boolean', ['feature-state', 'selected'], false], 0.8,
+          ['boolean', ['feature-state', 'hover'], false], 0.6,
           0.4,
         ],
       },
@@ -215,51 +255,8 @@ export function addBatiLayer(map: Map, batiLayerUrl: string) {
     })
   }
 
-  map.moveLayer('batiments-fill')
+  enforceLayerOrder(map)
   handleHoverEvent(map)
-}
-
-/**
- * Reorganizes the layer order on the map according to the defined hierarchy.
- * 1. Terradraw / Measurement at the top
- * 2. Buildings next
- * 3. Other layers below
- */
-export function enforceLayerOrder(map: Map) {
-  if (!map) return
-
-  const layers = map.getStyle().layers
-  if (!layers) return
-  const terradrawLayers = layers
-    .filter((l) => l.id.includes('gl-draw') || l.id.includes('td-measure'))
-    .map((l) => l.id)
-  const batiLayers = ['batiments-fill', 'batiments-line']
-  const groundGrip = ['ground-grip-fill', 'ground-line']
-  const otherLayers = layers
-    .filter((l) => !terradrawLayers.includes(l.id) && !batiLayers.includes(l.id))
-    .map((l) => l.id)
-  try {
-    otherLayers.forEach((id) => {
-      map.moveLayer(id, batiLayers[0])
-    })
-    batiLayers.forEach((id) => {
-      if (map.getLayer(id)) {
-        map.moveLayer(id)
-      }
-    })
-    groundGrip.forEach((id) => {
-      if (map.getLayer(id)) {
-        map.moveLayer(id)
-      }
-    })
-    terradrawLayers.forEach((id) => {
-      if (map.getLayer(id)) {
-        map.moveLayer(id)
-      }
-    })
-  } catch (err) {
-    //ignore
-  }
 }
 
 export function handleHoverEvent(map: maplibregl.Map) {
@@ -289,89 +286,48 @@ export function handleHoverEvent(map: maplibregl.Map) {
       )
     }
 
-    hoveredFeatureId.value = fid
-    map.setFeatureState(
-      {
-        source: 'bati_marseille_layer',
-        sourceLayer: 'bati_marseille_layer',
-        id: fid,
-      },
-      { hover: true },
-    )
-
-    map.getCanvas().style.cursor = 'pointer'
-  })
-
-  map.on('mouseleave', 'batiments-fill', () => {
-    if (hoveredFeatureId.value != null) {
-      map.setFeatureState(
-        {
-          source: 'bati_marseille_layer',
-          sourceLayer: 'bati_marseille_layer',
-          id: hoveredFeatureId.value,
-        },
-        { hover: false },
-      )
-    }
-    hoveredFeatureId.value = null
-    map.getCanvas().style.cursor = ''
-  })
-
-  map.on('click', 'batiments-fill', (e) => {
-    const feature = e.features?.[0]
-    if (!feature) return
-
-    const fid =
-      feature.id ?? feature.properties?.id ?? feature.properties?.fid ?? feature.properties?.pk
-    if (fid == null) return
-
-    if (selectedFeatureId.value === fid) {
+    if (fid !== selectedFeatureId.value) {
+      hoveredFeatureId.value = fid
       map.setFeatureState(
         {
           source: 'bati_marseille_layer',
           sourceLayer: 'bati_marseille_layer',
           id: fid,
         },
-        { selected: true },
-      )
-      selectedFeatureId.value = null
-      return
-    }
-
-    if (selectedFeatureId.value != null && selectedFeatureId.value !== fid) {
-      map.setFeatureState(
-        {
-          source: 'bati_marseille_layer',
-          sourceLayer: 'bati_marseille_layer',
-          id: selectedFeatureId.value,
-        },
-        { selected: false },
+        { hover: true },
       )
     }
 
-    selectedFeatureId.value = fid
-    map.setFeatureState(
-      {
-        source: 'bati_marseille_layer',
-        sourceLayer: 'bati_marseille_layer',
-        id: fid,
-      },
-      { selected: false },
-    )
+    map.getCanvas().style.cursor = 'pointer'
+  })
+
+  map.on('mouseleave', 'batiments-fill', () => {
+    if (hoveredFeatureId.value != null) {
+      if (hoveredFeatureId.value !== selectedFeatureId.value) {
+        map.setFeatureState(
+          {
+            source: 'bati_marseille_layer',
+            sourceLayer: 'bati_marseille_layer',
+            id: hoveredFeatureId.value,
+          },
+          { hover: false },
+        )
+      }
+    }
+    hoveredFeatureId.value = null
+    map.getCanvas().style.cursor = ''
+  })
+
+  map.on('click', 'batiments-fill', (e: MouseEvent & { features?: any[] }) => {
+    const feature = e.features?.[0]
+    if (!feature) return
 
     const properties = feature.properties
+    isDrawerOpen.value = true
     soilQuality.value = properties['argiles_alea'] ?? 'Inconnu'
     floodZone.value = properties['zone_inondable'] ? 'Oui' : 'Non'
-    roofing.value = properties['ffo_bat_mat_toit_txt'] ?? 'Inconnu'
-    floorsNumber.value = properties['ffo_bat_nb_niveau'] ?? 'Inconnu'
-    showDrawerAndHideFilters()
   })
-}
 
-function showDrawerAndHideFilters() {
-  isDrawerOpen.value = true
-  isMenuOpen.value = false
-  isFilterOpen.value = false
 }
 
 export async function showUrbanLayers(map: Map, layer: UrbanLayer) {
