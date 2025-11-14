@@ -52,4 +52,3 @@ function toggleMenu() {
   </div>
 </template>
 
-<style scoped></style>

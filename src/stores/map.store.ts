@@ -83,5 +83,10 @@ export const useMapStore = defineStore("map", {
 
 export const minZoom:number=8;
 export const maxZoom:number=18;
+export const specialZoom:number=20;
+export const latitude:number =43.305994;
+export const longitude:number =5.371737;
+export const idBatiment:number = 779;
+export const speedZoom:number = 1.2;
 
 

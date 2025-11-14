@@ -20,6 +20,11 @@ import {
   currentParcelleId,
   minZoom,
   maxZoom,
+  specialZoom,
+  idBatiment,
+  speedZoom,
+  longitude,
+  latitude
 } from '@/stores'
 import { fetchChuttableStatus } from '@/api/chuttable.api'
 
@@ -27,16 +32,15 @@ let mapInstance: Map | null = null
 let hoveredFeatureId: Ref<string | number | null> | null = ref<null>
 export const selectedFeatureId = ref<number | string | null>(null)
 let measureControlInstance: MaplibreMeasureControl | null = null
-const latitude =43.305994
-const longitude =5.371737
+
 
 export function initMap({
-                          container,
-                          maps,
-                          currentStyle,
-                          batiLayerUrl,
-                          onLoaded,
-                        }: InitMapOptions): Map {
+  container,
+  maps,
+  currentStyle,
+  batiLayerUrl,
+  onLoaded,
+}: InitMapOptions): Map {
   const styleObj = maps.find((s) => s.id === currentStyle)
   if (!styleObj) throw new Error('Invalid style ID')
 
@@ -90,10 +94,10 @@ export function initMap({
 }
 
 export function changeCenterMap(
-  targetId: number | string = 779,
+  targetId: number | string = idBatiment,
   lng: number = longitude,
   lat: number = latitude,
-  targetZoom: number | null = 20,
+  targetZoom: number | null = specialZoom,
 ) {
   if (!mapInstance) return;
 
@@ -113,15 +117,15 @@ export function changeCenterMap(
   }
 
   if (targetZoom !== null) {
-    mapInstance.flyTo({ center: [lng, lat], zoom: targetZoom, speed: 1.2 });
+    mapInstance.flyTo({ center: [lng, lat], zoom: targetZoom, speed: speedZoom });
   } else {
-    mapInstance.flyTo({ center: [lng, lat], speed: 1.2 });
+    mapInstance.flyTo({ center: [lng, lat], speed: speedZoom });
   }
 
   setTimeout(() => {
     try {
       if (hoveredFeatureId?.value != null && hoveredFeatureId.value !== targetId) {
-        mapInstance.setFeatureState(
+        mapInstance!.setFeatureState(
           {
             source: 'bati_marseille_layer',
             sourceLayer: 'bati_marseille_layer',
@@ -131,7 +135,7 @@ export function changeCenterMap(
         );
       }
 
-      mapInstance.setFeatureState(
+      mapInstance!.setFeatureState(
         {
           source: 'bati_marseille_layer',
           sourceLayer: 'bati_marseille_layer',

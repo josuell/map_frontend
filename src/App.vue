@@ -1,13 +1,10 @@
 <script setup>
 import MapView from './components/MapView.vue'
 import DrawerSide from './components/DrawerSide/DrawerSide.vue'
-import ChuttableModal from './components/ChuttableModal.vue'
-import ChuttableSidebar from './components/ChuttableSidebar.vue'
 import Logo from './assets/images/logo_.png'
 import { isDrawerOpen } from '@/stores'
 import { useChuttable } from '@/composables/useChuttable'
 
-// Use composable for all chuttable logic
 const {
   formData,
   traiteModal,

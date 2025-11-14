@@ -14,7 +14,7 @@ import { Menu, FilterBox } from "@/components"
 import type { UrbanLayer, Filters } from "@/types"
 import type { Map, AnyLayer, AnySourceData } from 'maplibre-gl'
 import type { MapStyle } from "@/types/maps"
-import ChuttableBati from "@/components/DrawerSide/ChuttableBati.vue";
+import ChuttableBati from "@/components/ChuttableBati.vue";
 
 // References and state with explicit types
 const mapContainer: Ref<HTMLElement | null> = ref<HTMLElement | null>(null)
