@@ -9,4 +9,5 @@ export {
   toggleFloodZoneColor,
   enforceLayerOrder,
   toggleFilteredLayer,
+  changeCenterMap
 } from './map.helpers'

@@ -27,6 +27,8 @@ let mapInstance: Map | null = null
 let hoveredFeatureId: Ref<string | number | null> | null = ref<null>
 export const selectedFeatureId = ref<number | string | null>(null)
 let measureControlInstance: MaplibreMeasureControl | null = null
+const latitude =43.305994
+const longitude =5.371737
 
 export function initMap({
                           container,
@@ -85,6 +87,64 @@ export function initMap({
 
   mapInstance = map
   return map
+}
+
+export function changeCenterMap(
+  targetId: number | string = 779,
+  lng: number = longitude,
+  lat: number = latitude,
+  targetZoom: number | null = 20,
+) {
+  if (!mapInstance) return;
+
+  // clear previous selection if any
+  if (selectedFeatureId.value != null && selectedFeatureId.value !== targetId) {
+    try {
+      mapInstance.setFeatureState(
+        {
+          source: 'bati_marseille_layer',
+          sourceLayer: 'bati_marseille_layer',
+          id: selectedFeatureId.value,
+        },
+        { selected: false },
+      );
+    } catch (err) {
+    }
+  }
+
+  if (targetZoom !== null) {
+    mapInstance.flyTo({ center: [lng, lat], zoom: targetZoom, speed: 1.2 });
+  } else {
+    mapInstance.flyTo({ center: [lng, lat], speed: 1.2 });
+  }
+
+  setTimeout(() => {
+    try {
+      if (hoveredFeatureId?.value != null && hoveredFeatureId.value !== targetId) {
+        mapInstance.setFeatureState(
+          {
+            source: 'bati_marseille_layer',
+            sourceLayer: 'bati_marseille_layer',
+            id: hoveredFeatureId.value,
+          },
+          { hover: false },
+        );
+      }
+
+      mapInstance.setFeatureState(
+        {
+          source: 'bati_marseille_layer',
+          sourceLayer: 'bati_marseille_layer',
+          id: targetId,
+        },
+        { selected: true },
+      );
+
+      selectedFeatureId.value = targetId;
+      hoveredFeatureId!.value = targetId;
+    } catch (err) {
+    }
+  }, 300);
 }
 
 export function setMapInstance(map: Map) {

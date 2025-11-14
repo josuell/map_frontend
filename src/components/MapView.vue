@@ -14,6 +14,7 @@ import { Menu, FilterBox } from "@/components"
 import type { UrbanLayer, Filters } from "@/types"
 import type { Map, AnyLayer, AnySourceData } from 'maplibre-gl'
 import type { MapStyle } from "@/types/maps"
+import ChuttableBati from "@/components/DrawerSide/ChuttableBati.vue";
 
 // References and state with explicit types
 const mapContainer: Ref<HTMLElement | null> = ref<HTMLElement | null>(null)
@@ -128,24 +129,50 @@ function onFilterChange(filters: Filters): void {
 
 <template>
   <div class="relative w-full h-full">
+<!--    <div class="absolute top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 w-[350px]">
+      <input
+        v-model="searchQuery"
+        type="text"
+        placeholder="Rechercher..."
+        class="flex-1 px-4 py-2 rounded-xl shadow-md border border-gray-300 bg-white
+               focus:outline-none focus:ring-2 focus:ring-blue-400"
+      />
+
+      <button
+        @click="onSearch"
+        class="px-4 py-2 bg-[#363a0F] text-white rounded-xl shadow-md
+               active:scale-95 transition"
+      >
+        Rechercher
+      </button>
+    </div>-->
+
     <div class="absolute top-[30%] right-4 -translate-y-1/2 z-50 flex flex-col items-end space-y-2">
       <Menu @showUrbanLayers="showUrbanLayers" />
       <FilterBox @filter-change-all-layer="onFilterChange" />
+      <ChuttableBati @filter-change-all-layer="onFilterChange" />
     </div>
 
     <div ref="mapContainer" class="absolute inset-0 w-full h-full"></div>
+
     <div
       class="absolute bottom-5 right-5 flex flex-row gap-2.5 bg-white/85 p-2.5 rounded-xl shadow-[0_2px_6px_rgba(0,0,0,0.25)] z-20">
-      <div v-for="m in maps" :key="m.id" :class="[
-        'flex flex-col items-center cursor-pointer w-[90px] rounded-lg overflow-hidden bg-[#f9f9f9] border-2 border-transparent transition-transform duration-200 ease-in-out hover:shadow-[0_2px_6px_rgba(0,0,0,0.3)]',
-        currentStyle === m.id ? 'border-[#4a90e2] scale-105' : '',
-      ]" @click="switchMap(m.id)">
+      <div
+        v-for="m in maps"
+        :key="m.id"
+        :class="[
+          'flex flex-col items-center cursor-pointer w-[90px] rounded-lg overflow-hidden bg-[#f9f9f9] border-2 border-transparent transition-transform duration-200 ease-in-out hover:shadow-[0_2px_6px_rgba(0,0,0,0.3)]',
+          currentStyle === m.id ? 'border-[#4a90e2] scale-105' : '',
+        ]"
+        @click="switchMap(m.id)"
+      >
         <img :src="m.thumbnail" alt="" class="w-full h-[60px] object-cover" />
         <span class="text-[12px] text-center py-1 text-black">{{ m.label }}</span>
       </div>
     </div>
   </div>
 </template>
+
 
 <style scoped>
 #map {
