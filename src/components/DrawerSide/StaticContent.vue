@@ -9,8 +9,6 @@
                 Oui
             </div>
         </div>
-
-
         <div class="bg-[#e3d7a7] rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
             <div class="flex items-center gap-3">
                 <span class="font-semibold">EDL</span>
@@ -22,7 +20,6 @@
                 <li>Stationnement : 86 places</li>
             </ul>
         </div>
-
         <div class="bg-[#e3d7a7] rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
             <div class="flex items-center gap-3">
                 <span class="font-semibold">CHUTTable</span>
@@ -38,6 +35,3 @@
         </div>
     </div>
 </template>
-
-<script setup lang="ts">
-</script>

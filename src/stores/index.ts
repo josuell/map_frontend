@@ -7,6 +7,7 @@ export {
   roofing,
   floorsNumber,
   idBuilding,
+  buildingDetails
 } from './drawer.state'
 export { layers, isMenuOpen, isFilterOpen } from './layers.store'
 export { BLUE_COLOR, GREEN_COLOR, GREY_INVERTI_COLOR, RED_COLOR, GREEN25_COLOR } from './color'
