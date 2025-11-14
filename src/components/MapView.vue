@@ -5,8 +5,7 @@ import {
   initMap,
   addBatiLayer,
   setMeasureStyles,
-  showUrbanLayers as showUrbanLayerHelper,
-  addGroundLineLayer, enforceLayerOrder,
+  showUrbanLayers as showUrbanLayerHelper, enforceLayerOrder,
   toggleFilteredLayer
 
 } from '@/helpers'
@@ -78,7 +77,6 @@ async function switchMap(id: string): Promise<void> {
   map.once('idle', async (): Promise<void> => {
     try {
       await addBatiLayer(map as Map, batiLayer)
-      await addGroundLineLayer(map as Map, batiLayer)
     } catch {
       // ignore errors adding base layers
     }

@@ -4,7 +4,6 @@ export {
   addBatiLayer,
   setMeasureStyles,
   ensureMeasureControlAttached,
-  addGroundLineLayer,
   toggleAllLayer,
   toggleGroundQualityLayer,
   toggleFloodZoneColor,

@@ -19,7 +19,7 @@ import {
   chuttableStatus,
   currentParcelleId,
   minZoom,
-  maxZoom
+  maxZoom,
 } from '@/stores'
 import { fetchChuttableStatus } from '@/api/chuttable.api'
 
@@ -57,37 +57,35 @@ export function initMap({
     ],
   })
 
-  setMapInstance(map);
-  setMeasureStyles();
+  setMapInstance(map)
+  setMeasureStyles()
 
   // Attach after style load: create control once per style load
   map.on('load', () => {
     addBatiLayer(map, batiLayerUrl)
-    addGroundLineLayer(map, batiLayerUrl)
     ensureMeasureControlAttached()
     onLoaded?.(map)
-  });
+  })
   setTimeout(() => {
-                    document
-                        .querySelector(".maplibregl-terradraw-measure-add-linestring-button")
-                        ?.setAttribute("title", "Dessiner une ligne");
+    document
+      .querySelector('.maplibregl-terradraw-measure-add-linestring-button')
+      ?.setAttribute('title', 'Dessiner une ligne')
 
-                    document
-                        .querySelector(".maplibregl-terradraw-measure-add-polygon-button")
-                        ?.setAttribute("title", "Dessiner une polygone");
+    document
+      .querySelector('.maplibregl-terradraw-measure-add-polygon-button')
+      ?.setAttribute('title', 'Dessiner une polygone')
 
-                    document
-                        .querySelector(".maplibregl-terradraw-measure-add-circle-button")
-                        ?.setAttribute("title", "Dessiner un cercle");
+    document
+      .querySelector('.maplibregl-terradraw-measure-add-circle-button')
+      ?.setAttribute('title', 'Dessiner un cercle')
 
-                    document
-                        .querySelector(".maplibregl-terradraw-measure-delete-button")
-                        ?.setAttribute("title", "Supprimer");
+    document
+      .querySelector('.maplibregl-terradraw-measure-delete-button')
+      ?.setAttribute('title', 'Supprimer')
+  }, 500)
 
-                }, 500);
-
-  mapInstance = map;
-  return map;
+  mapInstance = map
+  return map
 }
 
 export function setMapInstance(map: Map) {
@@ -118,8 +116,8 @@ export function setMeasureStyles() {
     'td-measure-linestring',
     'td-measure-polygon',
     'td-measure-polygon-outline',
-    'td-measure-line-label', 
-    'td-measure-polygon-label', 
+    'td-measure-line-label',
+    'td-measure-polygon-label',
   ]
 
   let allLayersExist = true
@@ -173,7 +171,7 @@ export function addBatiLayer(map: Map, batiLayerUrl: string) {
       tiles: [batiLayerUrl],
       minzoom: minZoom,
       maxzoom: maxZoom,
-      promoteId: 'id'
+      promoteId: 'id',
     })
   }
 
@@ -186,16 +184,20 @@ export function addBatiLayer(map: Map, batiLayerUrl: string) {
       paint: {
         'fill-color': [
           'case',
-          ['boolean', ['feature-state', 'selected'], false], RED_COLOR,
-          ['boolean', ['feature-state', 'hover'], false], GREEN_COLOR,
-          GREEN25_COLOR
+          ['boolean', ['feature-state', 'selected'], false],
+          RED_COLOR,
+          ['boolean', ['feature-state', 'hover'], false],
+          GREEN_COLOR,
+          GREEN25_COLOR,
         ],
         'fill-opacity': [
           'case',
-          ['boolean', ['feature-state', 'selected'], false], 0.8,       
-          ['boolean', ['feature-state', 'hover'], false], 0.6,          
-          0.4                                                           
-        ]
+          ['boolean', ['feature-state', 'selected'], false],
+          0.8,
+          ['boolean', ['feature-state', 'hover'], false],
+          0.6,
+          0.4,
+        ],
       },
     })
   }
@@ -260,46 +262,6 @@ export function enforceLayerOrder(map: Map) {
   }
 }
 
-export function addGroundLineLayer(map: Map, batiLayerUrl: string) {
-  if (!map) return
-
-  if (!map.getSource('ground_grip_layer')) {
-    map.addSource('ground_grip_layer', {
-      type: 'vector',
-      tiles: [batiLayerUrl],
-      minzoom: minZoom,
-      maxzoom: maxZoom,
-    })
-
-    map.addLayer({
-      id: 'ground-line',
-      type: 'line',
-      source: 'ground_grip_layer',
-      'source-layer': 'ground_grip_layer',
-      paint: {
-        'line-color': '#FFC107',
-        'line-width': 2,
-      },
-    })
-
-    map.addLayer({
-      id: 'ground-grip-fill',
-      type: 'fill',
-      source: 'ground_grip_layer',
-      'source-layer': 'ground_grip_layer',
-      paint: {
-        'fill-color': [
-          'case',
-          ['boolean', ['feature-state', 'hover'], false],
-          '#8a0623ff',
-          'rgba(204, 158, 6, 1)',
-        ],
-        'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.6, 0.4],
-      },
-    })
-  }
-}
-
 export function handleHoverEvent(map: maplibregl.Map) {
   try {
     map.off('mouseleave', 'batiments-fill')
@@ -310,8 +272,6 @@ export function handleHoverEvent(map: maplibregl.Map) {
   }
 
   map.on('mousemove', 'batiments-fill', (e) => {
-
-
     if (!e.features?.length) return
     const feature = e.features[0]
     const fid =
@@ -406,7 +366,6 @@ export function handleHoverEvent(map: maplibregl.Map) {
     floorsNumber.value = properties['ffo_bat_nb_niveau'] ?? 'Inconnu'
     showDrawerAndHideFilters()
   })
-
 }
 
 function showDrawerAndHideFilters() {
@@ -467,12 +426,12 @@ export function toggleFloodZoneColor(map: Map | null, highlightFloodZone: boolea
   map.setPaintProperty('batiments-fill', 'fill-color', [
     'case',
     ['boolean', ['feature-state', 'hover'], false],
-    '#FFC107', 
+    '#FFC107',
     highlightFloodZone
       ? ['==', ['get', 'zone_inondable'], true]
       : ['==', ['get', 'zone_inondable'], false],
-    '#FF0000', 
-    RED_COLOR, 
+    '#FF0000',
+    RED_COLOR,
   ])
 }
 
