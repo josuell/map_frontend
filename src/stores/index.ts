@@ -1,3 +1,4 @@
+export { BLUE_COLOR, GREEN_COLOR, GREY_INVERTI_COLOR, RED_COLOR, GREEN25_COLOR } from './color'
 export {
   isDrawerOpen,
   soilQuality,
@@ -7,8 +8,15 @@ export {
   roofing,
   floorsNumber,
   idBuilding,
-  buildingDetails
-} from './drawer.state'
+  buildingDetails,
+} from '@/stores/drawer.state'
 export { layers, isMenuOpen, isFilterOpen } from './layers.store'
-export { BLUE_COLOR, GREEN_COLOR, GREY_INVERTI_COLOR, RED_COLOR, GREEN25_COLOR } from './color'
-export { minZoom, maxZoom } from './map.store'
+export {
+  minZoom,
+  maxZoom,
+  longitude,
+  latitude,
+  idBatiment,
+  specialZoom,
+  speedZoom,
+} from './map.store'
