@@ -10,6 +10,7 @@ import {
   isMenuOpen,
   isFilterOpen,
   soilQuality,
+  idBuilding,
   roofing,
   BLUE_COLOR,
   GREEN_COLOR,
@@ -390,6 +391,10 @@ export function handleHoverEvent(map: maplibregl.Map) {
     isDrawerOpen.value = true
     soilQuality.value = properties['argiles_alea'] ?? 'Inconnu'
     floodZone.value = properties['zone_inondable'] ? 'Oui' : 'Non'
+    roofing.value = properties['ffo_bat_mat_toit_txt'] ?? 'Inconnu'
+    floorsNumber.value = properties['ffo_bat_nb_niveau'] ?? 'Inconnu'
+    idBuilding.value = properties['id'] ?? ''
+    showDrawerAndHideFilters()
   })
 
 }
