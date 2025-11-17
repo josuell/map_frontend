@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-borderbox: #363a0F;
+  --color-backgroudbox: #F8F5E9;
+  --color-inputcheckbox: #363a0F;
+}

@@ -1,0 +1,11 @@
+services:
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - .:/app             # Mount the project root where package.json actually is
+      - /app/node_modules  # Keep container node_modules isolated
+    ports:
+      - "5173:5173"        # Vite dev server port
+    command: sh -c "npm install && npm run build"
+
